@@ -11,8 +11,8 @@ export function maakMonteur(o) {
   function sleutel() { const g = new T.Group(); put(new T.BoxGeometry(.017, .15, .0055), chr, g); const j = put(new T.TorusGeometry(.017, .0065, 8, 20, 4.5), chr, g, 0, .09, 0); j.rotation.z = 2.46; put(new T.TorusGeometry(.013, .006, 8, 20), chr, g, 0, -.087, 0); return g; }
   function schroef() { const g = new T.Group(); put(new T.CylinderGeometry(.015, .013, .085, 14), M('#d4222a', .4), g); put(new T.CylinderGeometry(.016, .016, .012, 14), M('#1b1b1b', .5), g, 0, -.036, 0); put(new T.CylinderGeometry(.0042, .0042, .115, 8), chr, g, 0, -.1, 0); put(new T.BoxGeometry(.009, .012, .0025), chr, g, 0, -.16, 0); return g; }
   function spaak() { const g = new T.Group(); const d = put(new T.CylinderGeometry(.02, .02, .009, 18), M('#ffcb1f', .35), g, 0, .0, 0); d.rotation.x = 1.5708; put(new T.BoxGeometry(.008, .012, .012), chr, g, 0, .024, 0); return g; }
-  loadMens(o.url || 'mens.bin').then(lib => {
-    const h = lib.make({ body: 'monteur', parts: ['pet', 'haarKort', 'snor'], sleeve: .5, cuff: 1, col: { cuff: '#e6e0d2' } }), g = h.g, k = h.k; g.scale.setScalar(SC); g.position.set(HOME, 0, LANE); g.rotation.y = -.42; S.add(g); api.g = g; api.h = h;
+  loadMens(o.url || 'mens.bin?v=2').then(lib => {
+    const h = lib.make({ body: 'monteur', parts: ['pet', 'haarPet', 'snor'], sleeve: .5, cuff: 1, col: { cuff: '#e6e0d2' } }), g = h.g, k = h.k; g.scale.setScalar(SC); g.position.set(HOME, 0, LANE); g.rotation.y = -.42; S.add(g); api.g = g; api.h = h;
     /* gereedschap in de hand en aan de heup */
     const tools = { sleutel: sleutel(), schroef: schroef(), spaak: spaak() }, belt = { sleutel: sleutel(), schroef: schroef(), spaak: spaak() }, HB = h.B.handR;
     { const y = V(-k.hv.x, k.hv.y, k.hv.z), z = V(-k.hn.x, k.hn.y, k.hn.z), x = V().crossVectors(y, z), q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z));
@@ -116,7 +116,7 @@ export function maakMonteur(o) {
         if (w.m) { { const far = ss(.05, .26, Hs.p.p.distanceTo(w.P)), f1 = w.f + (Math.min(w.f, 2.1) - w.f) * far, ff = 2.1 + (f1 - 2.1) * cl(ws.x) ** 3; Hs.p.s.forEach(q => q.f = ff * 6.2832); } if (ws.x < .03 && !Hs.live) Hs.p.set(A.T); Hs.live = true; Hs.p.to(w.P, dt); A.rate = 1 - Math.exp(-dt * (2.4 + (w.f - 2.4) * cl(ws.x) ** 3) * 2.4); Hs.v.copy(w.v); Hs.n.copy(w.n); Hs.m = w.m; } else if (ws.x < .03) Hs.live = false;
         if (ws.x > .01 && Hs.live) { const www = cl(ws.x) * (w.m ? 1 : 1); if (Hs.m === 1) h.grip(i, Hs.p.p, Hs.v, Hs.n, www); else h.palm(i, Hs.p.p, Hs.v, Hs.n, www); if (Hs.m === 1 || w.m) A.pole.set(A.s * .75, -.45, -.5); }
         A.curl = cs.to(w.m ? w.curl : (i === 1 && tool ? 1 : .32), dt); A.thumb = ts.to(w.m ? w.th : (i === 1 && tool ? 1 : .25), dt); }
-      X.nod.to(wantB.nod, dt); X.brow.to(wantB.brow, dt); X.sq.to(wantB.squint, dt); h.squint = X.sq.x; h.U.uFace.value.x = X.brow.x * .8; h.U.uFace.value.y = .55 + .35 * cl(X.nod.x);
+      X.nod.to(wantB.nod, dt); X.brow.to(wantB.brow, dt); X.sq.to(wantB.squint, dt); h.squint = X.sq.x; h.U.uFace.value.x = X.brow.x * .8; h.U.uFace.value.y = .55 + .35 * cl(X.nod.x); h.open = .4 * cl(X.nod.x);
       lookP.to(lk, dt); h.look = lookP.p; h.life(dt, { pitch: Math.sin(cl(X.nod.x, 0, 1.3) * 2.2) * .0 + X.nod.v * .05 + D * .25, tilt: wantB.tilt * .0 + X.sq.x * .2 });
       h.solve(); h.after(); drawHose(); api.job = job; api.ph = ph; return job; };
     /* ---------- in rust: kleine dingen doen ---------- */

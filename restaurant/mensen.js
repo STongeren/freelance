@@ -1,24 +1,22 @@
 // De mensen van het restaurant: gasten aan tafel, gasten die lopen, de serveerster en de barman.
 import * as T from './three.module.js';
-import { loadMens, Spring, Spring3 } from './mens.js';
+import { loadMens, maakBril, Spring, Spring3 } from './mens.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = u => u * u * (3 - 2 * u), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), UP = V(0, 1, 0);
 const SEAT = .485, OFF = .05; // hoogte van de zitting, en hoe ver iemand naar voren zit
 export async function maakMensen({ mat, skin, hair, shirt, pants, hairOf, calm, fork, gWine, gFill, winep }) {
-  const lib = await loadMens('mens.bin'), list = [], a = V(), b = V(), c = V(), d = V(), e = V(), q0 = new T.Quaternion();
+  const lib = await loadMens('mens.bin?v=2'), list = [], a = V(), b = V(), c = V(), d = V(), e = V(), q0 = new T.Quaternion();
   /* ---------- wie is wie: lijf, haar en kleren volgen uit het nummer ---------- */
   const hash = k => { let x = Math.imul(k + 11, 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; return x ^ x >>> 13; };
-  const frameM = new T.MeshStandardMaterial({ color: '#2a1518', roughness: .3 }), gRing = new T.TorusGeometry(.031, .0036, 6, 20), gBar = new T.BoxGeometry(.018, .0045, .0045), gSide = new T.BoxGeometry(.0045, .0045, .1);
-  function bril(h) { const m = h.meta, hb = m.bones[4], ex = m.eye[0] - hb[2], ey = m.eye[1] - hb[3], ez = m.eye[2] - hb[4] + m.er * .82, g = new T.Group();
-    for (const s of [-1, 1]) { const r = new T.Mesh(gRing, frameM); r.position.set(s * ex, ey, ez); g.add(r); const l = new T.Mesh(gSide, frameM); l.position.set(s * (ex + .05), ey + .002, ez - .05); l.rotation.y = s * .32; g.add(l); }
-    const br = new T.Mesh(gBar, frameM); br.position.set(0, ey + .006, ez + .001); g.add(br); h.B.hoofd.add(g); }
-  function lookOf(k) { const h = hash(k), si = k * 3 % 5, sk = skin[si].color, hm = hairOf(k), top = shirt[k * 5 % 8].color, grey = hm === hair[4], dark = si === 2 || si === 4, woman = (h >> 3) % 2 === 1, o = { parts: [], col: { skin: sk, hair: hm.color, top, shoe: '#22121a', sole: '#140c10', iris: ['#5a3a22', '#3a2a1e', '#4a5f7a', '#3f5a44'][dark ? (h >> 20) % 2 : (h >> 20) % 4] } };
+  const frameM = new T.MeshStandardMaterial({ color: '#2a1518', roughness: .3 });
+  const bril = h => maakBril(h, frameM);
+  function lookOf(k) { const h = hash(k), si = k * 3 % 5, sk = skin[si].color, hm = hairOf(k), top = shirt[k * 5 % 8].color, grey = hm === hair[4], dark = si === 2 || si === 4, woman = (h >> 3) % 2 === 1, o = { parts: [], col: { skin: sk, hair: hm.color, top, shoe: '#22121a', sole: '#140c10', iris: ['#5a3a22', '#3a2a1e', '#4a5f7a', '#3f5a44'][dark ? (h >>> 20) % 2 : (h >>> 20) % 4] } };
     if (woman) { o.col.lip = '#a8434a'; o.lash = 1; o.brow = .8; o.sc = .93 + (h >> 16) % 7 / 100; o.parts.push(dark && (h >> 7) % 2 ? 'haarKrul' : (h >> 7) % 3 === 0 ? 'haarKnot' : 'haarBob');
       if ((h >> 5) % 3 === 0) { o.body = 'jurk'; o.sleeve = .24; o.col.bib = top; o.col.bot = sk; o.col.line = '#d9d9d9'; o.skirt = 1; }
       else { o.body = 'vrouw'; o.sleeve = (h >> 11) % 2 ? 1 : .62; o.col.bib = k % 2 ? '#fffaf3' : shirt[(k * 5 + 3) % 8].color; o.col.bot = pants.color; } }
     else { o.col.lip = new T.Color(sk).multiply(new T.Color('#c98a84')); o.lash = .45; o.brow = 1.15; o.sc = .98 + (h >> 16) % 8 / 100; o.body = 'gilet'; o.sleeve = (h >> 11) % 3 === 0 ? .55 : 1; o.col.bot = pants.color;
       if ((h >> 5) % 3 === 0) { o.col.bib = new T.Color(shirt[(k * 5 + 3) % 8].color).multiplyScalar(.45); o.col.line = '#8a8a8a'; } else { o.col.bib = top; o.col.line = '#ffffff'; }
       o.parts.push(grey && (h >> 7) % 2 ? 'haarRand' : dark && (h >> 8) % 2 ? 'haarKrul' : 'haarKort'); const fh = (h >> 9) % 4; if (fh === 0) o.parts.push('baard'); if (fh === 1) o.parts.push('snor'); }
-    o.bril = (h >> 13) % 5 === 0; return o; }
+    if (grey) o.oud = woman ? .5 : .9; o.bril = (h >> 13) % 5 === 0; return o; }
   function maak(L) { const h = lib.make(L); if (L.bril) bril(h); h.g.scale.setScalar(L.sc || 1); h.sc = L.sc || 1; h.skirt = !!L.skirt; h.g.userData.h = h; h.lid = .12; return h; }
   /* ---------- zitten ---------- */
   const zit = (h, dt, u, lean = 0, twist = 0) => h.sit(dt, { u, seat: SEAT / h.sc, feet: .3, toe: .55, wide: h.skirt ? -.012 : .04, lean, twist, knee: h.skirt ? -.06 : .04 });
@@ -47,12 +45,12 @@ export async function maakMensen({ mat, skin, hair, shirt, pants, hairOf, calm, 
     D.gl.visible = glass && D.HL.p.y > ty + .1;
     /* rechts: vork van bord naar mond */
     const f = cl(X.food.x), u = cl(X.eat.x);
-    if (f > .5) { a.set(-.05, ty + .105, pz - .17).lerp(b.set(M.x - .075, M.y - .035, M.z + .105), u); a.y += Math.sin(Math.PI * u) * .03; if (u < .02 && eat === 0) a.set(-.17, ty + .075, .3); } else a.set(-.17, ty + .028, .31);
+    if (f > .5) { a.set(-.05, ty + .105, pz - .17).lerp(b.set(M.x - .075, M.y - .062, M.z + .105), u); a.y += Math.sin(Math.PI * u) * .03; if (u < .02 && eat === 0) a.set(-.17, ty + .075, .3); } else a.set(-.17, ty + .028, .31);
     if (!D.init) { D.HR.set(a); D.init = true; } D.HR.to(a, dt);
     if (f > .5) { b.set(.12, -.5, .85).lerp(d.set(.5, .4, -.75), u).normalize(); c.set(1, -.25, 0).lerp(d.set(.55, -.3, -.75), u); h.grip(1, D.HR.p, b, c); } else h.palm(1, D.HR.p, b.set(.3, 0, 1), c.set(0, -1, 0));
     AR.pole.set(-.9, -.5, -.3); AR.curl += ((f > .5 ? 1 : .12) - AR.curl) * (calm ? 1 : rate); AR.thumb += ((f > .5 ? .9 : .2) - AR.thumb) * (calm ? 1 : rate); D.fk.visible = f > .5;
     h.U.uFace.value.y = .55 + (X.talk.x > .3 ? .3 * Math.sin(s * 9 + D.o) : 0) + .25 * (toast ? 1 : 0);
-    h.look = null; h.life(dt, { yaw: D.hd.rotation.y, pitch: D.hd.rotation.x + .28 * Math.sin(Math.PI * cl(u * 1.3)) * f - .12 * X.sip.x, head: .85 }); h.solve(); h.after(); }
+    h.open = cl(cl(X.talk.x) * (.24 + .3 * Math.sin(s * 9 + D.o) * Math.sin(s * 5.3 + D.o)) + (toast ? .5 : 0)); h.look = null; h.life(dt, { yaw: D.hd.rotation.y, pitch: D.hd.rotation.x + .28 * Math.sin(Math.PI * cl(u * 1.3)) * f - .12 * X.sip.x, head: .85 }); h.solve(); h.after(); }
   /* ---------- staan en lopen ---------- */
   function staand(L) { const h = maak(L), w = { g: h.g, h, path: [], v: 0, p: 0, go: 0, tor: new T.Group(), hip: new T.Group(), hd: new T.Group(), arms: [], legs: [], u: 0, wR: new Spring(3, 1), HR: new Spring3(3.2, 1) }; h.g.add(w.tor); return w; }
   const out = h => h.skirt ? .1 : .05;

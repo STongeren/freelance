@@ -8,7 +8,7 @@ export class Spring3 { constructor(f, z = 1, p = V()) { this.s = [0, 1, 2].map(i
 export function track(K, t) { const n = K.length; if (t <= K[0][0]) return K[0].slice(1); if (t >= K[n - 1][0]) return K[n - 1].slice(1); let i = 0; while (K[i + 1][0] < t) i++; const a = K[i], b = K[i + 1], h = b[0] - a[0], u = (t - a[0]) / h, tan = (j, c) => j <= 0 || j >= n - 1 ? 0 : (K[j + 1][c] - K[j - 1][c]) / (K[j + 1][0] - K[j - 1][0]); const u2 = u * u, u3 = u2 * u, o = []; for (let c = 1; c < a.length; c++)o.push((2 * u3 - 3 * u2 + 1) * a[c] + (u3 - 2 * u2 + u) * h * tan(i, c) + (3 * u2 - 2 * u3) * b[c] + (u3 - u2) * h * tan(i + 1, c)); return o; }
 
 /* ---------- laden ---------- */
-export async function loadMens(url = 'mens.bin') {
+export async function loadMens(url = 'mens.bin?v=2') {
   const buf = await (await fetch(url)).arrayBuffer(), [, jl] = new Uint32Array(buf, 0, 2), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, jl))); let o = 8 + jl; const take = (C, n) => { const a = new C(buf, o, n); o += a.byteLength; return a; };
   const nv = meta.nv, D = { pos: take(Float32Array, nv * 3), nor: take(Int8Array, nv * 4), si: take(Uint8Array, nv * 4), sw: take(Uint8Array, nv * 4), A: take(Uint8Array, nv * 4), B: take(Uint8Array, nv * 4), ix: take(Uint16Array, meta.ni) }, cache = {};
   /* een lijf (gespiegeld opgeslagen) en losse delen tot een net smeden */
@@ -31,10 +31,11 @@ const C3 = c => new T.Color(c);
 function bodyMat(U) {
   const m = new T.MeshStandardMaterial({ color: '#fff', roughness: .7, envMapIntensity: .6 });
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aA,aB;uniform vec4 uFit;varying vec4 vA,vB;varying vec3 vP;\nvoid main() {vA=aA;vB=aB;vP=position;')
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aA,aB;uniform vec4 uFit,uFace;varying vec4 vA,vB;varying vec3 vP;\nvoid main() {vA=aA;vB=aB;vP=position;')
       .replace('#include <begin_vertex>', `float sl=aA.x*1.25,cf=1.-smoothstep(uFit.x-.03,uFit.x+.015,sl);
-vec3 transformed=position+normal*(step(.002,sl)*(smoothstep(.36,.5,sl)*cf*uFit.y+cf*smoothstep(uFit.x-.1,uFit.x-.03,sl)*uFit.z));`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vA,vB;varying vec3 vP;uniform vec3 cSkin,cTop,cBot,cBib,cShoe,cSole,cHair,cCap,cLine,cLip,cCuff;uniform vec4 uFit,uFace;uniform vec3 uHead;
+vec3 transformed=position+normal*(step(.002,sl)*(smoothstep(.36,.5,sl)*cf*uFit.y+cf*smoothstep(uFit.x-.1,uFit.x-.03,sl)*uFit.z));
+if(aB.w>.7&&aB.w<.8){transformed.y+=uFace.x*.013-uFace.w*.006*(1.-smoothstep(.02,.07,abs(position.x)));transformed+=normal*(uFace.z-1.)*.0022;}`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec4 vA,vB;varying vec3 vP;uniform vec3 cSkin,cTop,cBot,cBib,cShoe,cSole,cHair,cCap,cLine,cLip,cCuff;uniform vec4 uFit,uFace;uniform vec3 uHead,uMond;uniform float uOud,uBrauw;
 float edge(float f){float w=fwidth(f)*.75+1e-4;return smoothstep(.5-w,.5+w,f);}
 void main() {`).replace('#include <color_fragment>', `float sl=vA.x*1.25,ws=fwidth(sl)*.75+1e-4,bare=max(smoothstep(uFit.x-ws,uFit.x+ws,sl),edge(vA.y)),cuff=smoothstep(uFit.x-.055-ws,uFit.x-.055+ws,sl)*(1.-bare)*uFit.w;
 vec3 c=mix(cTop,cCuff,cuff);float rg=.82,ax=abs(vP.x);
@@ -42,17 +43,31 @@ c=mix(c,cBot,edge(vA.z));c=mix(c,cBib,edge(vB.x));c=mix(c,c*cLine,edge(vB.y)*(1.
 c=mix(c,cSkin,bare);rg=mix(rg,.5,bare);
 float sh=edge(vA.w);c=mix(c,vP.y<.0235?cSole:cShoe,sh);rg=mix(rg,.42,sh);
 vec3 hp=vec3(vP.x/uHead.y,(vP.y-uHead.x)/uHead.y+uHead.z,vP.z/uHead.y);
-if(hp.y>1.5&&bare>.5){ /* gezicht: wenkbrauw, mond en blos, getekend op de huid */
- float hx=abs(hp.x),fz=smoothstep(.06,.09,hp.z);
- float bx=clamp((hx-.022)/.05,0.,1.),by=1.6935+uFace.x*.012+.011*bx-.016*bx*bx-uFace.w*.006*(1.-bx);
- float bw=.0052*(1.-.55*bx*bx)*uFace.z,bd=abs(hp.y-by)-bw;if(hx<.02||hx>.074)bd=max(bd,min(abs(hx-.022),abs(hx-.072))-bw);
- float fb=fwidth(hp.y)*.8;c=mix(c,cHair*.8,(1.-smoothstep(-fb,fb,bd))*fz);
- float mw=.03+.004*uFace.y,mxx=hx/mw,my=1.5645+uFace.y*.011*(mxx*mxx-.4),md=max(abs(hp.y-my)-.0026*(1.-mxx*mxx*.7),hx-mw);
- c=mix(c,cLip,(1.-smoothstep(-fb,fb,md))*fz);
- c=mix(c,cSkin*vec3(1.,.72,.68),.5*(1.-smoothstep(.012,.034,length(vec3(hx-.064,hp.y-1.598,(hp.z-.078)*.6))))*fz);
- c=mix(c,cSkin*vec3(1.,.8,.76),.35*(1.-smoothstep(.008,.022,length(vec2(hx,hp.y-1.612))))*smoothstep(.12,.135,hp.z));
+if(hp.y>1.5&&bare>.5&&vB.w<.1){ /* gezicht: lippen, mond, blos en lijnen, getekend op de huid */
+ float hx=abs(hp.x),fz=smoothstep(.05,.08,hp.z),fb=fwidth(hp.y)*.8+1e-5;
+ vec3 rood=cSkin*vec3(1.,.70,.64);
+ c=mix(c,rood,.5*exp(-dot(vec2(hx-.056,hp.y-1.603),vec2(hx-.056,hp.y-1.603))/.00042)*fz);
+ c=mix(c,rood,.42*exp(-dot(vec2(hx,(hp.y-1.607)),vec2(hx,(hp.y-1.607)))/.00022)*smoothstep(.115,.135,hp.z));
+ c=mix(c,rood,.45*smoothstep(.1,.116,hx)*smoothstep(.045,.02,abs(hp.y-1.636)));
+ c*=1.-.16*exp(-pow((hp.y-1.6475)/.021,2.)-pow((hx-.0445)/.034,2.))*fz; /* schaduw om het oog */
+ float sm_=uFace.y,op=uMond.x,w=(.0285+.0045*sm_)*uMond.y,t=hx/w,k=sqrt(max(1.-t*t,0.));
+ float yc=1.5642+sm_*.0105*(t*t-.38),cup=1.-.3*exp(-hx*hx/.00002);
+ float top=yc+(.0078*cup+.002*op)*pow(k,.8)*uMond.z,bot=yc-(.0092*uMond.z+.019*op)*k,iu=yc+.0015*op*k+.0002,il=yc-.0165*op*k-.0002;
+ float lip=smoothstep(-fb,fb,top-hp.y)*smoothstep(-fb,fb,hp.y-bot)*step(t,1.)*fz;
+ float sh_=hp.y>yc?.80:mix(.94,1.12,smoothstep(0.,.5,(yc-hp.y)/.009)*smoothstep(1.1,.5,(il-hp.y)/.009+.2));
+ c=mix(c,cLip*sh_,lip*(uMond.z<.9?.58:.92));rg=mix(rg,.33,lip);
+ float mid=smoothstep(.0013+fb,.0005,abs(hp.y-yc))*step(t,1.06)*(1.-smoothstep(.04,.1,op));c=mix(c,cLip*.38,mid*fz*.9);
+ float gat=smoothstep(-fb,fb,iu-hp.y)*smoothstep(-fb,fb,hp.y-il)*step(t,1.)*fz*smoothstep(.03,.12,op);
+ vec3 bin=mix(vec3(.16,.03,.035),vec3(.62,.2,.2),smoothstep(il+.007*op,il+.002,hp.y)*.8);
+ bin=mix(bin,vec3(.93,.9,.84)*(1.-.35*t*t),smoothstep(-fb,fb,hp.y-(iu-.0068*k))*smoothstep(1.,.86,t));
+ c=mix(c,bin,gat);rg=mix(rg,.3,gat);
+ c*=1.-.22*exp(-pow((hx-w*1.04)/.0035,2.)-pow((hp.y-yc)/.004,2.))*fz; /* mondhoek */
+ float nl=hx-(.0235+(1.603-hp.y)*.42+sm_*.003);c*=1.-(.05+.13*uOud+.06*sm_)*exp(-nl*nl/.000007)*smoothstep(1.57,1.58,hp.y)*smoothstep(1.606,1.598,hp.y)*fz; /* lachplooi */
+ if(uOud>0.){float fl=0.;for(int i=0;i<3;i++){float y0=1.722+float(i)*.013+.004*cos(hx*42.);fl+=exp(-pow((hp.y-y0)/.0011,2.));}
+  c*=1.-.2*uOud*fl*smoothstep(.062,.03,hx);vec2 kp=vec2(hx-.079,hp.y-1.645);float ka=atan(kp.y,kp.x);c*=1.-.2*uOud*smoothstep(.75,1.,cos(ka*9.))*smoothstep(.004,.01,length(kp))*smoothstep(.024,.014,length(kp))*step(0.,kp.x);}
 }
-if(vB.w>.1){c=vB.w<.375?cCap:cHair;rg=vB.w<.375?.75:.62;}
+if(vB.w>.1){bool pt=vB.w<.375,br=vB.w>.7;c=pt?cCap:cHair*(br?uBrauw:1.);rg=pt?.78:.74;
+ if(!pt){float an=atan(hp.x,hp.z+.02)*26.+hp.y*40.;float st=sin(an*2.+sin(hp.y*95.)*1.2)*.5+sin(an*5.3+hp.y*60.)*.3+sin(hp.x*310.+hp.z*190.)*.2;c*=1.+.13*st*(br?.5:1.);}}
 float ao=vB.z;c*=mix(vec3(.38,.3,.34),vec3(1.),ao);
 diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rg;').replace('#include <opaque_fragment>', `float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*fr*.22;
 #include <opaque_fragment>`); };
@@ -67,13 +82,21 @@ vec3 g=normalize(vec3(uLook.x*sx+.05,uLook.y,1.));float a=acos(clamp(dot(n,g),-1
 vec3 c=mix(vec3(.9,.885,.86),vec3(.72,.68,.68),smoothstep(.45,.95,a));
 vec3 ir=cIris*(.55+.6*smoothstep(.12,.53,a));ir*=1.-.7*smoothstep(.44,.53,a);c=mix(c,ir,1.-smoothstep(.52-w,.52+w,a));c=mix(c,vec3(.02),1.-smoothstep(.25-w,.25+w,a));
 vec3 hl=normalize(g+vec3(-.3*sx,.34,0.));float ha=acos(clamp(dot(n,hl),-1.,1.));float em=1.-smoothstep(.085-w,.085+w,ha);c=mix(c,vec3(1.),em);
-float up=mix(.52,-.3,uLid.x)+uLook.y*.45-.38*n.x*n.x-.1*n.x,lo=mix(-.6,-.32,max(uLid.x,uLid.y))+uLook.y*.25+.3*n.x*n.x;
-float wl=fwidth(n.y)+1e-4,lidU=smoothstep(up-wl,up+wl,n.y),lidL=1.-smoothstep(lo-wl,lo+wl,n.y);
-c*=1.-.45*smoothstep(up-.3,up,n.y);c=mix(c,cHair*.35,smoothstep(up-.05-wl,up-.05+wl,n.y)*uLook.w);
-float lid=max(lidU,lidL);c=mix(c,cSkin*mix(1.,.86,lidU*(1.-smoothstep(up,up+.5,n.y))),lid);rgE=mix(.1,.55,lid);em*=1.-lid;
+float u=(n.x-.01)/.77,kk=max(1.-u*u,0.),cl_=uLid.x;
+float up=mix(.60,-.40,cl_)*pow(kk,.55)+.07*n.x+uLook.y*.25*kk-.06*(1.-kk),lo=-mix(.47,.26,max(cl_*.5,uLid.y))*pow(kk,.7)+.07*n.x+uLook.y*.15*kk-.06*(1.-kk);
+float wl=fwidth(n.y)+1e-4,lidU=max(smoothstep(up-wl,up+wl,n.y),smoothstep(.985,1.,abs(u))),lidL=1.-smoothstep(lo-wl,lo+wl,n.y);
+c*=1.-.5*smoothstep(up-.34,up,n.y);float ld=.045+.05*uLook.w*(.5+.5*smoothstep(-.4,.7,n.x));
+c=mix(c,vec3(.93,.72,.68)*cSkin*1.1,smoothstep(.1,.0,n.y-lo)*.55);
+float lid=max(lidU,lidL);float plooi=exp(-pow((n.y-up-.17)/.035,2.))*(1.-.7*cl_)*smoothstep(.0,.5,kk);c=mix(c,cSkin*(1.-.1*lidU-.24*plooi)*mix(1.,.93,lidL)*vec3(.9,.84,.83),lid);float wim=smoothstep(ld+wl,ld-wl,abs(n.y-up-ld*.35))*smoothstep(1.02,.97,abs(u-.03*uLook.w));c=mix(c,cHair*.18,wim*min(1.,.55+.45*uLook.w));rgE=mix(.1,.55,lid);em*=1.-lid;
 diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rgE;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(em)*.9;').replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>\n').replace('material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat*(1.-lid);'); };
   m.customProgramCacheKey = () => 'mensoog'; return m;
 }
+
+/* een bril die op de neus rust, met pootjes tot achter het oor */
+export function maakBril(h, mat) { const m = h.meta, hb = m.bones[4], ex = m.eye[0] + .0012, ey = m.eye[1] - hb[3] - .002, ez = m.eye[2] - hb[4] + m.er + .0075, g = new T.Group(), r = .0405, ring = new T.TorusGeometry(r, .0026, 8, 36), bar = new T.CylinderGeometry(.0024, .0024, 1, 8);
+  const staaf = (a, b) => { const s = new T.Mesh(bar, mat); s.position.copy(a).add(b).multiplyScalar(.5); s.scale.y = a.distanceTo(b); s.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); g.add(s); };
+  for (const s of [-1, 1]) { const o = new T.Mesh(ring, mat); o.position.set(s * ex, ey, ez); o.scale.y = .9; o.rotation.y = s * .1; g.add(o); staaf(V(s * (ex + r), ey + .008, ez - .004), V(s * .137, ey + .006, -.006)); }
+  const q = new T.QuadraticBezierCurve3(V(-ex + r, ey + .008, ez + .002), V(0, ey + .02, ez + .007), V(ex - r, ey + .008, ez + .002)); g.add(new T.Mesh(new T.TubeGeometry(q, 10, .0026, 6), mat)); h.B.hoofd.add(g); return g; }
 
 /* ---------- de mens ---------- */
 const _a = V(), _b = V(), _c = V(), _d = V(), _e3 = V(), _q0 = new T.Quaternion(), _q1 = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion(), _m = new T.Matrix4(), _m2 = new T.Matrix4(), _e = new T.Euler(0, 0, 0, 'YXZ'), ID = new T.Quaternion(), UP = V(0, 1, 0);
@@ -91,9 +114,9 @@ export class Mens {
     this.home = bone.map(b => b.position.clone()); this.rest = meta.bones.map(b => V(b[2], b[3], b[4])); this.g.add(bone[0]); bone[0].updateMatrixWorld(true); this.sk = new T.Skeleton(bone);
     const col = { skin: '#e9b08c', top: '#f4f0e6', bot: '#22427f', bib: '#22427f', shoe: '#3a2416', sole: '#d8cdb8', hair: '#4a2a18', cap: '#d4222a', line: '#9aa0b4', lip: '#8a3b32', cuff: '#f4f0e6', iris: '#5a3a22', ...o.col };
     const U = this.U = { cSkin: { value: C3(col.skin) }, cTop: { value: C3(col.top) }, cBot: { value: C3(col.bot) }, cBib: { value: C3(col.bib) }, cShoe: { value: C3(col.shoe) }, cSole: { value: C3(col.sole) }, cHair: { value: C3(col.hair) }, cCap: { value: C3(col.cap) }, cLine: { value: C3(col.line) }, cLip: { value: C3(col.lip) }, cCuff: { value: C3(col.cuff) },
-      uFit: { value: new T.Vector4(o.sleeve ?? .5, .005, .005, o.cuff ?? 0) }, uFace: { value: new T.Vector4(0, .5, o.brow ?? 1, 0) }, uHead: { value: V(...meta.head) }, uEye: { value: V(meta.eye[0] - meta.bones[4][2], meta.eye[1] - meta.bones[4][3], meta.eye[2] - meta.bones[4][4]) }, cIris: { value: C3(col.iris) }, uLook: { value: new T.Vector4(0, 0, 0, o.lash ?? .6) }, uLid: { value: new T.Vector2(0, 0) } };
-    const mesh = this.mesh = new T.SkinnedMesh(lib.geometry(o.body || 'monteur', o.parts || []), bodyMat(U)); mesh.bind(this.sk, new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; this.g.add(mesh);
-    const eyes = this.eyes = new T.Mesh(lib.eyeG, eyeMat(U)); B.hoofd.add(eyes);
+      uFit: { value: new T.Vector4(o.sleeve ?? .5, .005, .005, o.cuff ?? 0) }, uFace: { value: new T.Vector4(0, .5, o.brow ?? 1, 0) }, uMond: { value: V(0, o.mouth ?? 1, o.lips ?? (/vrouw|jurk|serveer/.test(o.body || '') ? 1 : .8)) }, uOud: { value: o.oud ?? 0 }, uBrauw: { value: o.browDark ?? .8 }, uHead: { value: V(...meta.head) }, uEye: { value: V(meta.eye[0] - meta.bones[4][2], meta.eye[1] - meta.bones[4][3], meta.eye[2] - meta.bones[4][4]) }, cIris: { value: C3(col.iris) }, uLook: { value: new T.Vector4(0, 0, 0, o.lash ?? .6) }, uLid: { value: new T.Vector2(0, 0) } };
+    const mesh = this.mesh = new T.SkinnedMesh(lib.geometry(o.body || 'monteur', [...(o.parts || []), ...(meta.parts.brauwV || meta.parts.brauwM ? [/vrouw|jurk|serveer/.test(o.body || '') ? 'brauwV' : 'brauwM'] : [])]), bodyMat(U)); mesh.bind(this.sk, new T.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; this.g.add(mesh);
+    const eyes = this.eyes = new T.Mesh(lib.eyeG, eyeMat(U)); eyes.receiveShadow = true; B.hoofd.add(eyes);
     /* vaste maten, alles in "linker" ruimte; rechts wordt gespiegeld */
     const R = this.rest, a0 = meta.arm0, l0 = meta.leg0, h = meta.hand, hu = V(...h.u), hv = V(...h.v), hn = V(...h.n);
     this.iA = [a0, a0 + 8]; this.iL = [l0, l0 + 6];
@@ -104,7 +127,7 @@ export class Mens {
     this.arm = [1, -1].map(s => ({ s, T: V(s * .3, 1, .1), pole: V(s * .4, -.2, -1), hq: new T.Quaternion(), has: 0, free: new T.Quaternion(), curl: .3, thumb: .25, Q: new T.Quaternion(), wrist: V(), was: false, rate: 1 }));
     this.leg = [1, -1].map(s => ({ s, T: V(s * this.k.stance, this.k.ankle.y, this.k.ankle.z), pole: V(s * .12, 0, 1), yaw: 0, pitch: 0, reach: 0 }));
     this.Qp = new T.Quaternion(); this.Qc = new T.Quaternion(); this.pC = V(); this.Qh = new T.Quaternion();
-    this.w = null; this.t = Math.random() * 9; this.blink = { t: 1 + Math.random() * 3, u: 0, d: .16 }; this.lid = 0; this.squint = 0;
+    this.w = null; this.t = Math.random() * 9; this.blink = { t: 1 + Math.random() * 3, u: 0, d: .16 }; this.lid = 0; this.squint = 0; this.open = 0;
     this.X = { ey: new Spring(7, 1), ep: new Spring(7, 1), hy: new Spring(1.7, .9), hp: new Spring(1.9, .9), py: new Spring(4.2, .85), px: new Spring(2.4, .9), pyaw: new Spring(3, .9), tw: new Spring(3, .9), aL: new Spring(3.2, .7), aR: new Spring(3.2, .7), lean: new Spring(2.2, .9) };
     this.look = null; this.lookW = 1; this.events = []; this.breath = 1;
   }
@@ -204,9 +227,9 @@ export class Mens {
     let yw = 0, pt = 0; if (this.look) { _a.copy(this.look); this.g.worldToLocal(_a); _a.sub(_b.copy(this.rest[4]).add(this.pel.p)); yw = Math.atan2(_a.x, Math.max(.05, _a.z)); if (_a.z < 0) yw = Math.sign(_a.x || 1) * 1.4; pt = -Math.atan2(_a.y - .09, Math.hypot(_a.x, _a.z)); }
     yw = cl(yw + (o.yaw ?? 0), -1.35, 1.35); pt = cl(pt + (o.pitch ?? 0), -.7, .8); X.ey.to(yw, dt); X.ep.to(pt, dt); X.hy.to(yw * (o.head ?? .8), dt); X.hp.to(pt * (o.head ?? .8), dt);
     this.hd.yaw = X.hy.x; this.hd.pitch = X.hp.x; this.hd.tilt = (o.tilt ?? 0) + Math.sin(t * .41) * .02;
-    U.uLook.value.x = cl(Math.tan(cl(X.ey.x - X.hy.x, -.6, .6)), -.55, .55); U.uLook.value.y = cl(-Math.tan(cl(X.ep.x - X.hp.x, -.5, .5)), -.45, .45);
+    U.uLook.value.x = cl(Math.tan(cl(X.ey.x - X.hy.x, -.6, .6)) * .8, -.36, .36); U.uLook.value.y = cl(-Math.tan(cl(X.ep.x - X.hp.x, -.5, .5)), -.45, .45);
     bl.t -= dt; if (bl.t < 0) { bl.u = 1e-4; bl.d = Math.random() < .2 ? .34 : .17; bl.t = bl.d + 1.6 + Math.random() * 3.8; } if (bl.u > 0) { bl.u += dt / bl.d; if (bl.u > 1) bl.u = 0; } const u = bl.u, b = u ? u < .38 ? ss(0, .38, u) : 1 - ss(.45, 1, u) : 0;
-    U.uLid.value.set(Math.max(b, this.lid), this.squint); }
+    U.uMond.value.x = this.open; U.uLid.value.set(Math.max(b, this.lid), this.squint); }
   /* na solve: onthoud waar de borst staat, voor hangende armen in het volgende beeld */
   after() { (this.QcPrev || (this.QcPrev = new T.Quaternion())).copy(this.Qc); (this.pCPrev || (this.pCPrev = V())).copy(this.pC); }
 }

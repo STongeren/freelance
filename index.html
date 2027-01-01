@@ -70,6 +70,7 @@ article:not(.on){cursor:pointer}
 </header>
 <main>
  <article style="--c:#4a1420" class="on"><img src="beeld/restaurant.webp" alt="Restaurant in 3D met gedekte tafels en gasten"><h2><button>Zilt</button></h2><div class="more"><div class="name">Zilt</div><p>Gasten kiezen zelf hun tafel. Het restaurant ziet de hele avond in één beeld.</p><a class="go" href="restaurant/">Open<span>&nbsp;Zilt</span></a></div></article>
+ <article style="--c:#1d2118"><img src="beeld/rietoog.webp" alt="Huisje aan een meer bij avond, met lantaarns op de steiger"><h2><button>Rietoog</button></h2><div class="more"><div class="name">Rietoog</div><p>Gasten boeken het huis zelf. De eigenaar ziet alles in één agenda.</p><a class="go" href="rietoog/">Open<span>&nbsp;Rietoog</span></a></div></article>
  <article style="--c:#8e0b10"><img src="beeld/lampen.webp" alt="Zwarte kat trekt aan het koord van een rode lamp"><h2><button>Trekkoord</button></h2><div class="more"><div class="name">Trekkoord</div><p>Webshop waar je de lamp aan ziet gaan voordat je hem koopt.</p><a class="go" href="lampen/">Open<span>&nbsp;Trekkoord</span></a></div></article>
  <article style="--c:#1d5f93"><img src="beeld/fietsen.webp" alt="Rode fiets in de werkplaats van een fietsenmaker"><h2><button>Slag</button></h2><div class="more"><div class="name">Slag</div><p>Wijs aan wat er stuk is, zie de prijs en plan de reparatie.</p><a class="go" href="fietsen/">Open<span>&nbsp;Slag</span></a></div></article>
  <article style="--c:#3b2413"><img src="beeld/overkapping.webp" alt="Houten overkapping in een tuin in de avond"><h2><button>Overkapping</button></h2><div class="more"><div class="name">Overkapping</div><p>Klanten stellen hun overkapping samen en zien meteen de prijs.</p><a class="go" href="overkapping/">Stel samen</a></div></article>
@@ -79,7 +80,7 @@ article:not(.on){cursor:pointer}
 const all=[...document.querySelectorAll('article')],main=document.querySelector('main'),wide=matchMedia('(min-width:761px)'),mouse=matchMedia('(hover:hover)');
 const open=a=>all.forEach(b=>{const on=b===a;b.classList.toggle('on',on);b.querySelector('h2 button').setAttribute('aria-expanded',on)});
 /* het beeld houdt de breedte van een open vak, zodat het niet meerekt */
-const size=()=>main.style.setProperty('--w',(main.clientWidth*7/11|0)+'px');size();addEventListener('resize',size);
+const size=()=>main.style.setProperty('--w',(main.clientWidth*7/12|0)+'px');size();addEventListener('resize',size);
 let t;all.forEach(a=>{a.addEventListener('click',()=>{if(!a.classList.contains('on'))open(a)});a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&wide.matches&&mouse.matches){clearTimeout(t);t=setTimeout(open,90,a)}})});main.addEventListener('pointerleave',()=>clearTimeout(t));open(all[0]);
 </script>
 </body>

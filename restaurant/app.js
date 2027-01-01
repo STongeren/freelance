@@ -68,15 +68,22 @@ function crack(dt){if(intro>7)return;intro+=dt;const e=u=>u<0?0:u>1?1:u*u*(3-2*u
 if(calm)shell.visible=false;
 /* muren met boogramen */
 const skyMat=new T.MeshBasicMaterial({transparent:true,opacity:.55});
-function wall(len,h,holes){const s=new T.Shape();s.moveTo(0,0);s.lineTo(len,0);s.lineTo(len,h);s.lineTo(0,h);s.closePath();
- for(const [x,y,w,hh] of holes){const p=new T.Path();p.moveTo(x-w/2,y);p.lineTo(x+w/2,y);p.lineTo(x+w/2,y+hh);p.absarc(x,y+hh,w/2,0,Math.PI,false);p.closePath();s.holes.push(p)}
+const leaf=new T.Group();leaf.userData={a:0,v:0};
+function wall(len,h,holes){const s=new T.Shape();s.moveTo(0,0);for(const [x,y,w,hh,door] of holes)if(door){s.lineTo(x-w/2,0);s.lineTo(x-w/2,hh);s.absarc(x,hh,w/2,Math.PI,0,true);s.lineTo(x+w/2,0)}s.lineTo(len,0);s.lineTo(len,h);s.lineTo(0,h);s.closePath();
+ for(const [x,y,w,hh,door] of holes){if(door)continue;const p=new T.Path();p.moveTo(x-w/2,y);p.lineTo(x+w/2,y);p.lineTo(x+w/2,y+hh);p.absarc(x,y+hh,w/2,0,Math.PI,false);p.closePath();s.holes.push(p)}
  const g=new T.Group();add(new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false,curveSegments:24}),mat.wall,0,0,0,g);
  add(box(len,.14,.5),mat.trim,len/2,h+.07,.17,g);
  for(const [x,y,w,hh,door] of holes){const r=add(new T.TorusGeometry(w/2,.07,8,28,Math.PI),mat.trim,x,y+hh,.36,g);
   for(const s of[-1,1])add(box(.14,hh,.14),mat.trim,x+s*w/2,y+hh/2,.36,g);
-  const gs=new T.Shape();gs.moveTo(x-w/2,y);gs.lineTo(x+w/2,y);gs.lineTo(x+w/2,y+hh);gs.absarc(x,y+hh,w/2,0,Math.PI,false);const pane=add(new T.ShapeGeometry(gs,20),skyMat,0,0,.1,g,false);pane.receiveShadow=false;
-  if(door){add(box(w-.1,1,.1),mat.dado,x,.5,.2,g);add(new T.SphereGeometry(.07),mat.brass,x+w/2-.2,1.15,.3,g)}else add(box(w+.3,.1,.34),mat.trim,x,y,.42,g);
-  add(box(.06,hh+w/2,.06),mat.trim,x,y+(hh+w/2)/2,.2,g);add(box(w,.06,.06),mat.trim,x,y+hh*.55,.2,g)}
+  const y0=door?y+hh:y,gs=new T.Shape();gs.moveTo(x-w/2,y0);gs.lineTo(x+w/2,y0);gs.lineTo(x+w/2,y+hh);gs.absarc(x,y+hh,w/2,0,Math.PI,false);const pane=add(new T.ShapeGeometry(gs,20),skyMat,0,0,.1,g,false);pane.receiveShadow=false;
+  if(door){ /* echte deur: draait naar buiten open, met drempel en bovenlicht */
+   add(box(w+.02,.1,.16),mat.trim,x,hh,.24,g);add(box(.06,w/2,.06),mat.trim,x,hh+w/4,.2,g);add(box(w+.1,.05,.46),mat.brass,x,.012,.2,g);add(box(w+.5,.2,1.1),mat.dark,x,-.32,-.55,g);
+   const W=w-.16,D=.09;leaf.position.set(x-W/2,.045,.2);g.add(leaf);const L=(a,b,c,m,px,py,pz=0)=>add(box(a,b,c),m,px,py,pz,leaf),hh1=hh-.1;
+   L(.16,hh1,D,mat.dado,.08,hh1/2);L(.16,hh1,D,mat.dado,W-.08,hh1/2);L(W-.32,.2,D,mat.dado,W/2,.1);L(W-.32,.16,D,mat.dado,W/2,1.02);L(W-.32,.16,D,mat.dado,W/2,hh1-.08);
+   L(W-.32,.74,D*.5,mat.dado,W/2,.57);L(W-.62,.46,D*.86,mat.dado,W/2,.57);L(W-.32,.3,D,mat.brass,W/2,.1).scale.set(.98,.5,1.12);
+   const gl=add(new T.PlaneGeometry(W-.32,hh1-1.26),skyMat,W/2,1.1+(hh1-1.26)/2,0,leaf,false);gl.receiveShadow=false;L(.045,hh1-1.26,.05,mat.trim,W/2,1.1+(hh1-1.26)/2);L(W-.32,.045,.05,mat.trim,W/2,1.1+(hh1-1.26)*.5);
+   for(const q of[-1,1]){add(new T.SphereGeometry(.06,18,12),mat.brass,W-.08,1.03,q*.12,leaf);add(cyl(.02,.02,.1,10),mat.brass,W-.08,1.03,q*.07,leaf).rotation.x=Math.PI/2}}
+  else{add(box(w+.3,.1,.34),mat.trim,x,y,.42,g);add(box(.06,hh+w/2,.06),mat.trim,x,y+(hh+w/2)/2,.2,g);add(box(w,.06,.06),mat.trim,x,y+hh*.55,.2,g)}}
  return g}
 const H=4.7;
 const back=wall(16.6,H,[[5,1.5,1.9,1.5],[8.2,1.5,1.9,1.5],[11.4,1.5,1.9,1.5],[14.5,1.5,1.9,1.5]]);back.position.set(-8.2,0,-6.35);S.add(back);
@@ -231,10 +238,13 @@ const B=rig({k:3,top:apron,sleeve:apron,leg:pants,hair:M('#1e1512',.6)});B.g.pos
 const shaker=new T.Group();B.tor.add(shaker);add(cyl(.045,.035,.14,18),mat.brass,0,0,0,shaker);add(cyl(.02,.045,.06,18),mat.brass,0,.1,0,shaker);
 function mix(dt,s){stride(B,0,dt);const on=Math.sin(s*.45)>-.3,k=on?Math.sin(s*17):0;shaker.position.set(.12+k*.01,on?.52:.3,.24+k*.055);shaker.rotation.set(.5+k*.25,0,-.5);const p=shaker.position;reach(B.arms[0],p.x+.05,p.y-.03,p.z,.8,-.5,0);reach(B.arms[1],p.x-.05,p.y+.05,p.z,-.8,-.5,0);B.tor.rotation.set(.04,k*.03,0);B.hd.rotation.set(0,on?.25:Math.sin(s*.7)*.5,on?.1:0)}
 /* gasten lopen zelf naar hun stoel en weer naar buiten */
-let walkers=[];const DOOR=[-7.75,3.7];
-function guest(t,q,inn){const k=q.p.userData.k,w=rig({k,top:shirt[k*5%8],sleeve:shirt[k*5%8],leg:pants,hair:hairOf(k)}),a=aisle(t);q.s.updateWorldMatrix(true,false);const e=q.s.localToWorld(new T.Vector3(0,0,-.1)),seat=[e.x,e.z],P=[DOOR,[-4.95,3.7],[-4.95,a],[e.x,a],seat];w.path=inn?P.slice(1):P.slice(0,4).reverse();const o=inn?DOOR:seat;w.g.position.set(o[0],0,o[1]);w.wait=q.i*.28;w.g.visible=false;w.q=q;w.inn=inn;w.g.scale.setScalar(.01);w.sz=0;S.add(w.g);walkers.push(w);return w}
+let walkers=[];const DOOR=[-10.6,3.7];
+function guest(t,q,inn){const k=q.p.userData.k,w=rig({k,top:shirt[k*5%8],sleeve:shirt[k*5%8],leg:pants,hair:hairOf(k)}),a=aisle(t);q.s.updateWorldMatrix(true,false);const e=q.s.localToWorld(new T.Vector3(0,0,-.1)),seat=[e.x,e.z],P=[DOOR,[-4.95,3.7],[-4.95,a],[e.x,a],seat];w.path=inn?P.slice(1):P.slice(0,4).reverse();const o=inn?DOOR:seat;w.g.position.set(o[0],0,o[1]);w.wait=q.i*.28;w.g.visible=false;w.q=q;w.inn=inn;w.sz=inn?1:0;w.g.scale.setScalar(Math.max(.01,w.sz));S.add(w.g);walkers.push(w);return w}
 function clearWalk(){for(const w of walkers){S.remove(w.g);if(w.inn)w.q.hold=false}walkers=[]}
-function crowd(dt){walkers=walkers.filter(w=>{if((w.wait-=dt)>0)return true;w.g.visible=true;w.sz=Math.min(1,w.sz+dt*4);const done=walk(w,dt,3.4);w.g.scale.setScalar(Math.max(.01,done&&!w.inn?(w.sz=Math.max(0,w.sz-dt*9)):w.sz));for(const a of w.arms)swing(a,Math.sin(w.p)*a.s*.55*w.go,-.35);if(done&&(w.inn||w.sz<=.01)){if(w.inn)w.q.hold=false;S.remove(w.g);return false}return true})}
+function crowd(dt){ /* de deur gaat open als er iemand aankomt en valt daarna rustig dicht */
+ {const u=leaf.userData,near=walkers.some(w=>w.g.visible&&w.g.position.x<-6.3&&Math.abs(w.g.position.z-3.7)<1),n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++){u.v+=((near?1.75:0)-u.a)*(near?46:16)*h-u.v*(near?11:7.4)*h;u.a+=u.v*h;if(u.a<0){u.a=0;u.v=0}}leaf.rotation.y=u.a}
+ for(const w of walkers)w.g.position.y=-.24*Math.min(1,Math.max(0,(-8.45-w.g.position.x)/.35));
+ walkers=walkers.filter(w=>{if((w.wait-=dt)>0)return true;w.g.visible=true;w.sz=Math.min(1,w.sz+dt*4);const done=walk(w,dt,3.4);w.g.scale.setScalar(Math.max(.01,done&&!w.inn?(w.sz=0,.01):w.sz));for(const a of w.arms)swing(a,Math.sin(w.p)*a.s*.55*w.go,-.35);if(done&&(w.inn||w.sz<=.01)){if(w.inn)w.q.hold=false;S.remove(w.g);return false}return true})}
 /* licht */
 const sun=new T.DirectionalLight('#fff',1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;S.add(sun,sun.target);
 const hemi=new T.HemisphereLight('#fff','#b56',1);S.add(hemi);

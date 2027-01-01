@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {makeCat} from './kat.js';
+import {raam,tafel,spullen,beslag,mot} from './spullen.js';
 const MODELS={
  stolp:{n:'Stolp',p:129,s:'Geëmailleerd staal, 34 cm breed',pr:[[.06,.62],[.16,.6],[.19,.5],[.34,.44],[.62,.27],[.82,0],[.86,-.02]]},
  trechter:{n:'Trechter',p:109,s:'Geëmailleerd staal, 38 cm breed',pr:[[.06,.78],[.13,.76],[.15,.62],[.2,.56],[.9,-.02],[.94,-.02]]},
@@ -38,7 +39,7 @@ const amb=new THREE.HemisphereLight(0xffffff,0x888888,.35);S.add(amb);
 const key=new THREE.DirectionalLight(0xffffff,.5);key.position.set(-3,4,6);S.add(key);
 /* maanlicht door een raam, alleen te zien als de lamp uit is */
 const moon=new THREE.SpotLight('#9dbcff',0,0,.52,.15,0);moon.position.set(-5.5,4.6,6);moon.target.position.set(.5,-.3,-1.2);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-.001;
-{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,512,512);g.filter='blur(3px)';g.fillStyle='#fff';for(let i=0;i<2;i++)for(let k=0;k<3;k++)g.fillRect(130+i*132,70+k*128,120,116);moon.map=new THREE.CanvasTexture(c)}
+moon.map=raam();
 S.add(moon,moon.target);
 /* ---------- de lamp ---------- */
 const rig=new THREE.Group();S.add(rig);
@@ -48,7 +49,7 @@ const black=M('#1d1b19',.5),brass=M('#d2a24e',.22,{metalness:1}),cream=M('#f4efe
 const a=new THREE.Mesh(undefined,shadeOut),b=new THREE.Mesh(undefined,shadeIn);a.castShadow=true;
 const LEN=5,hang=new THREE.Group();hang.position.y=-LEN;rig.add(hang);hang.add(a,b);
 const cable=add(new THREE.CylinderGeometry(.018,.018,LEN,8),black,0,-LEN/2+.6,0,rig);
-const cap=new THREE.Group();hang.add(cap);add(new THREE.CylinderGeometry(.05,.092,.13,32),brass,0,0,0,cap);add(new THREE.CylinderGeometry(.028,.05,.07,24),brass,0,.1,0,cap);add(new THREE.TorusGeometry(.083,.011,10,40),brass,0,-.05,0,cap).rotation.x=Math.PI/2;
+const cap=new THREE.Group();hang.add(cap);
 const rim=add(new THREE.TorusGeometry(1,.011,10,96),brass,0,0,0,hang,false);rim.rotation.x=Math.PI/2;
 const bulbM=new THREE.MeshStandardMaterial({color:'#fff6e2',emissive:'#ffcf87',emissiveIntensity:0,roughness:.3});
 const bulb=new THREE.Mesh(new THREE.SphereGeometry(.15,32,24),bulbM);hang.add(bulb);
@@ -58,6 +59,7 @@ const beam=new THREE.Mesh(undefined,beamM);hang.add(beam);
 /* het koord is een slinger: de kraal kan zwaaien en blijft aan de poot hangen */
 const cord=new THREE.Group();cord.position.set(.34,.06,.1);hang.add(cord);
 const string=add(new THREE.CylinderGeometry(.0075,.0075,1,6),cream,0,0,0,cord),bead=add(new THREE.SphereGeometry(.058,32,24),cream,0,0,0,cord);
+beslag({cap,bulb,cable,string,bead,brass});
 const hit=add(new THREE.CylinderGeometry(.2,.2,1.1,8),new THREE.MeshBasicMaterial({visible:false}),0,-.6,0,cord,false),CL=1.13,cs={x:0,z:0,vx:0,vz:0};
 function smooth(p){const c=new THREE.CatmullRomCurve3(p.map(q=>V(q[0],q[1],0)),false,'centripetal');return c.getPoints(60).map(v=>new THREE.Vector2(Math.max(v.x,.001),v.y))}
 function build(){const p=smooth(MODELS[model].pr).reverse();a.geometry?.dispose();b.geometry?.dispose();beam.geometry?.dispose();
@@ -67,21 +69,9 @@ function build(){const p=smooth(MODELS[model].pr).reverse();a.geometry?.dispose(
  bulb.position.y=Math.min(.14,t-.25);L.position.y=bulb.position.y-.05;drawWord()}
 /* ---------- tafel met alles erop ---------- */
 const TOP=-1.33,table=new THREE.Group();table.position.y=TOP;S.add(table);
-{const c=document.createElement('canvas');c.width=2048;c.height=512;const g=c.getContext('2d');let z=5;const r=()=>(z=z*16807%2147483647)/2147483647;g.fillStyle='#8a5a38';g.fillRect(0,0,2048,512);
- for(let k=0;k<4;k++){g.fillStyle=`rgba(${r()>.5?'255,220,170':'40,16,4'},${.05+r()*.07})`;g.fillRect(0,k*128,2048,128);for(let i=0;i<70;i++){const y=k*128+r()*128,o=r()*6;g.strokeStyle=`rgba(50,22,8,${.05+r()*.2})`;g.lineWidth=.5+r()*2;g.beginPath();for(let x=0;x<=2048;x+=64)g.lineTo(x,y+Math.sin(x/340+o)*3+Math.sin(x/97+o)*1.2);g.stroke()}g.fillStyle='rgba(20,8,2,.8)';g.fillRect(0,k*128,2048,3)}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const w=M('#fff',.42,{map:t,envMapIntensity:.35});add(new THREE.BoxGeometry(9,.11,1.95),w,0,-.055,-.1,table);add(new THREE.BoxGeometry(9,2,.06),M('#1a0f09',.8),0,-1.11,.72,table)}
+tafel(table);
 const left=new THREE.Group(),mid=new THREE.Group();table.add(left,mid);
-{const bl=M('#f3ede2',.25),lem=M('#f2c21c',.45),leaf=M('#3d6b3a',.6,{side:THREE.DoubleSide});
- const bowl=add(new THREE.LatheGeometry(V2([[0,0],[.13,0],[.14,.03],[.3,.13],[.37,.24],[.35,.24],[.28,.15],[0,.06]]),64),bl,0,0,.05,left);bowl.material.side=THREE.DoubleSide;
- for(const[x,y,z,q]of[[-.15,.2,.02,0],[.13,.2,-.06,1.1],[.02,.21,.17,2],[0,.34,.02,.6]]){const o=add(new THREE.SphereGeometry(.105,28,20),lem,x,y,z+.05,left);o.scale.set(1.28,1,1);o.rotation.set(.3,q,.25);const n=add(new THREE.ConeGeometry(.03,.05,12),lem,.1,0,0,o);n.rotation.z=-1.57}
- const lf=add(new THREE.SphereGeometry(.09,12,8),leaf,.1,.42,.1,left);lf.scale.set(1.3,.1,.6);lf.rotation.set(.3,.5,.4);
- /* vaas met tak */
- add(new THREE.LatheGeometry(V2([[0,0],[.1,0],[.16,.1],[.15,.24],[.06,.36],[.06,.44],[.08,.47],[.065,.47],[.045,.42]]),48),M('#22313a',.15),-.62,0,-.3,left);
- const br=new THREE.CatmullRomCurve3([V(-.62,.4,-.3),V(-.6,.75,-.3),V(-.7,1.1,-.25),V(-.55,1.45,-.3)]);add(new THREE.TubeGeometry(br,24,.012,6),M('#5b3a24'),0,0,0,left);
- for(let i=0;i<13;i++){const p=br.getPoint(.25+i*.06),s=i%2?1:-1,l=add(new THREE.SphereGeometry(.1,12,8),leaf,p.x+s*.09,p.y+.03,p.z+(i%3-1)*.06,left);l.scale.set(1,.09,.5);l.rotation.set(.5*(i%3-1),.4*(i%3),s*.5)}
- /* boeken en kopje */
- for(const[i,c,w,r]of[[0,'#e9ddc7',.52,.06],[1,'#2b5c6b',.46,-.1],[2,'#d9583a',.42,.14]]){const k=add(new THREE.BoxGeometry(w,.065,.34),M(c,.7),0,.034+i*.069,0,mid);k.rotation.y=r;const p=add(new THREE.BoxGeometry(w-.02,.045,.33),M('#fbf5e6',.9),.008,0,.008,k)}
- add(new THREE.LatheGeometry(V2([[0,0],[.06,0],[.09,.05],[.098,.13],[.088,.13],[.08,.05],[0,.02]]),40),bl,0,.205,0,mid);add(new THREE.CylinderGeometry(.085,.085,.005,32),M('#3a1d0e',.15),0,.31,0,mid,false);const h=add(new THREE.TorusGeometry(.04,.012,10,24),bl,.105,.275,0,mid)}
+spullen(left,mid);
 /* stoom */
 const puff=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const steam=[...Array(6)].map((_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:0}));s.userData.o=i/6;mid.add(s);return s});
@@ -89,7 +79,7 @@ const steam=[...Array(6)].map((_,i)=>{const s=new THREE.Sprite(new THREE.SpriteM
 const kat=await makeCat({shells:innerWidth<760?9:16,brass}),cat=kat.cat;table.add(cat);
 const catHit=add(new THREE.BoxGeometry(.6,1.05,.6),new THREE.MeshBasicMaterial({visible:false}),0,.5,0,cat,false);
 /* mot */
-const moth=new THREE.Group();moth.scale.setScalar(.7);S.add(moth);const mw=[-1,1].map(s=>{const g=new THREE.Group();moth.add(g);const w=add(new THREE.CircleGeometry(.05,16),M('#e9dcc0',.9,{side:THREE.DoubleSide,emissive:'#ffdca0',emissiveIntensity:.35}),s*.04,0,0,g,false);w.rotation.x=-1.57;w.scale.set(1,1.3,1);return{g,s}});add(new THREE.CapsuleGeometry(.011,.045,4,8),M('#8b7350'),0,0,0,moth,false).rotation.x=1.57;
+const {moth,mw}=mot();moth.scale.setScalar(.7);S.add(moth);
 const TC=new THREE.Color(),W=new THREE.Color(),P=V(),Q=V();let pull=0,pv=0,ang=0,av=0,glow=0,mx=0,my=0,swap=null,rest=0,tall=false;
 function layout(){const w=innerWidth,h=innerHeight;R.setSize(w,h);C.aspect=w/h;
  tall=w<760;const barH=tall?$('#bar').offsetHeight:130;

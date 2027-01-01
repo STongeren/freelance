@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0e0d">
+<title>Kamgaren, maatpakken uit Tilburg</title>
+<meta name="description" content="Zie hoe je colbert wordt gemaakt, kies zelf stof, voering, knopen en revers, en plan je eerste pasbeurt."><meta property="og:title" content="Kamgaren, maatpakken uit Tilburg"><meta property="og:description" content="Zie hoe je colbert wordt gemaakt, kies zelf stof, voering, knopen en revers, en plan je eerste pasbeurt."><meta property="og:image" content="https://stongeren.github.io/freelance/beeld/deel-kamgaren.jpg"><meta property="og:url" content="https://stongeren.github.io/freelance/kamgaren/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../beeld/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--grond:#0f0e0d;--krijt:#f2eee5;--zacht:#b8b2a8;--lijn:#4a4640}
+html{background:var(--grond)}
+body{font:400 16px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--krijt);background:var(--grond);height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #0f0e0d}
+[hidden]{display:none!important}
+#toneel{position:fixed;inset:0;transition:opacity .28s}
+#toneel.dim{opacity:0}
+#toneel canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#toneel canvas:active{cursor:grabbing}
+header{position:fixed;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 28px 40px;background:linear-gradient(#0f0e0dd9,#0f0e0d00);pointer-events:none}
+header>*{pointer-events:auto}
+.merk{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.merk small{font-weight:400;font-size:15px;letter-spacing:0;color:var(--zacht);margin-left:10px}
+.rechts{display:flex;gap:6px}
+.rechts button{min-height:44px;padding:0 14px;font-size:15px;color:var(--krijt);text-decoration:underline;text-decoration-color:#f2eee566;text-underline-offset:4px}
+.rechts button:hover{text-decoration-color:currentColor}
+.maker{position:fixed;z-index:3;font-size:14px;line-height:20px;padding:12px 0;text-decoration:underline;text-underline-offset:3px;left:28px;top:44px;color:#d6d1c7}
+
+/* de draad: tijdlijn van de film */
+#spoel{position:fixed;z-index:2;left:28px;right:28px;bottom:14px;transition:opacity .5s,right .6s}
+#bijschrift{font-size:17px;min-height:24px;margin-bottom:2px;text-shadow:0 1px 10px #000}
+#bijschrift span{color:var(--zacht);margin-left:14px;font-size:15px;transition:opacity .6s}
+#draad{display:block;height:44px;cursor:ew-resize;touch-action:none;border-radius:4px}
+#draad svg{display:block;width:100%;height:44px;overflow:visible}
+#draad path,#draad line{stroke:var(--krijt);stroke-width:1.7;fill:none;stroke-linecap:round}
+#draad .vast{stroke-dasharray:11 8}
+#draad .naald line{stroke:#d9dcdf;stroke-width:2.4}
+#draad .naald circle{fill:var(--grond);stroke:#d9dcdf;stroke-width:1.4}
+
+/* keuzes: losse tekst naast de paspop */
+#kies{position:fixed;z-index:1;right:0;top:0;bottom:0;width:430px;padding:84px 44px 30px 34px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(to left,#0f0e0d 66%,#0f0e0d00);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s}
+#kies.weg{opacity:.002;transform:translateX(18px);pointer-events:none;transition:opacity .3s,transform .3s}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.12;margin-bottom:18px}
+h1:focus{outline:none}
+.rij{margin-bottom:16px}
+.kop{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font-size:15px}
+.kop h2{font-size:15px;font-weight:400;color:var(--zacht);min-width:64px}
+.kop .wat{font-weight:500;flex:1}
+.kop .plus{color:var(--zacht);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stalen{display:flex;gap:10px}
+.staal{width:44px;height:44px;border-radius:50%;background:#26231f center/cover;display:grid;place-items:center;flex:none;position:relative}
+.staal::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px dashed transparent;transition:border-color .2s}
+.staal[aria-pressed=true]::after{border-color:var(--krijt)}
+.staal:hover::after{border-color:#f2eee577}
+.staal[aria-pressed=true]:hover::after{border-color:var(--krijt)}
+.staal svg{width:30px;height:30px;stroke:var(--krijt);stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.som{display:flex;align-items:baseline;gap:14px;margin:8px 0 14px;border-top:1px dashed var(--lijn);padding-top:14px}
+#prijs{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.som p{font-size:14px;line-height:1.3;color:var(--zacht)}
+.ga{width:100%;min-height:52px;background:var(--krijt);color:#161412;font-weight:600;border-radius:3px;transition:background .15s}
+.ga:hover{background:#fff}
+.zacht{color:var(--zacht);font-size:15px;margin:-8px 0 14px}
+fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
+legend,label{display:block;font-size:15px;color:var(--zacht);margin-bottom:6px;padding:0}
+.knoppen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tijden{grid-template-columns:repeat(5,1fr)}
+.knoppen button{min-height:42px;font-size:15px;border-radius:3px;box-shadow:inset 0 0 0 1px var(--lijn);font-variant-numeric:tabular-nums;transition:background .15s,color .15s}
+.knoppen button:hover{box-shadow:inset 0 0 0 1px var(--zacht)}
+.knoppen button[aria-pressed=true]{background:var(--krijt);color:#161412;font-weight:600;box-shadow:none}
+.knoppen button[aria-disabled=true]{color:#8d877e;text-decoration:line-through;cursor:default;box-shadow:inset 0 0 0 1px #2c2926}
+#fNaam{width:100%;min-height:46px;background:none;border:0;border-bottom:1px solid var(--zacht);border-radius:0;font-size:18px;padding:0 2px;margin-bottom:12px}
+#fNaam:focus-visible{outline:none;box-shadow:none;border-bottom:2px solid #fff}
+.fout{color:#ffb4a6;font-size:15px;min-height:21px;margin-bottom:6px}
+.klein{font-size:14px;color:var(--zacht);margin-top:10px}
+.terug{min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#f2eee566;align-self:flex-start;margin-top:2px}
+.terug:hover{text-decoration-color:currentColor}
+#afspraak,#klaar,#opties{display:flex;flex-direction:column}
+#klaar p{margin-bottom:12px}
+#klaar .ga{margin-top:6px}
+
+@media(min-width:761px){body.kiest #spoel{right:440px}}
+@media(max-width:760px){
+ header{padding:12px 16px 30px}.merk{font-size:22px}.merk small{display:none}
+ .maker{left:16px;top:34px}
+ .rechts button{padding:0 8px}
+ #spoel{left:16px;right:16px;bottom:8px}#bijschrift span{display:block;margin:2px 0 0;font-size:13px}
+ body.kiest #spoel{opacity:0;visibility:hidden;pointer-events:none}
+ #kies{left:0;top:auto;width:auto;padding:34px 16px 12px;justify-content:flex-end;background:linear-gradient(to top,#0f0e0d 86%,#0f0e0d00)}
+ #kies.weg{transform:translateY(14px)}
+ h1{font-size:22px;margin-bottom:10px}#opties h1{display:none}
+ .rij{margin-bottom:9px}.kop{margin-bottom:6px}.kop h2{min-width:58px}
+ .staal{width:40px;height:40px}.staal svg{width:27px;height:27px}.stalen{gap:12px}
+ .som{margin:4px 0 10px;padding-top:10px}#prijs{font-size:28px}.som p{font-size:13px}
+ .ga{min-height:48px}
+ .zacht{display:none}fieldset{margin-bottom:8px}legend,label{margin-bottom:4px}
+ .knoppen button{min-height:40px}#fNaam{min-height:42px;margin-bottom:6px}.fout{min-height:0;margin:0}.fout:not(:empty){margin-bottom:6px}
+ .klein{margin-top:6px;font-size:13px}.terug{min-height:40px}
+}
+@media(max-height:620px) and (min-width:761px){#kies{padding-top:64px}h1{font-size:24px;margin-bottom:10px}.rij{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.maker{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<a class="maker" href="https://stongeren.github.io/freelance/">Gemaakt door Stefano van Tongeren</a>
+<div id="toneel"></div>
+<header><div class="merk">Kamgaren<small>maatpakken uit Tilburg</small></div>
+ <div class="rechts"><button id="geluid" type="button" aria-pressed="false">Geluid uit</button><button id="sla" type="button">Overslaan</button></div></header>
+
+<div id="spoel">
+ <p id="bijschrift"><b></b><span>Sleep de naald of scrol</span></p>
+ <div id="draad" role="slider" tabindex="0" aria-label="Film over het maken van je colbert" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0">
+  <svg aria-hidden="true"><path class="vast"/><path class="los"/><g class="naald"><line x1="0" y1="24" x2="30" y2="8"/><circle cx="26.5" cy="9.9" r="1.6"/></g></svg>
+ </div>
+</div>
+
+<main id="kies" class="weg" inert>
+ <section id="opties" aria-labelledby="t1">
+  <h1 id="t1" tabindex="-1">Stel je colbert samen</h1>
+  <div id="rijen"></div>
+  <div class="som"><div id="prijs" aria-hidden="true"></div><p id="prijsUit" aria-live="polite"></p></div>
+  <button class="ga" id="naarAfspraak" type="button">Pasafspraak maken</button>
+ </section>
+ <form id="afspraak" aria-labelledby="t2" novalidate hidden>
+  <h1 id="t2" tabindex="-1">Pasafspraak</h1>
+  <p class="zacht">De eerste pasbeurt duurt een uur, in het atelier aan de Tuinstraat in Tilburg.</p>
+  <fieldset><legend>Dag</legend><div class="knoppen" id="dagen"></div></fieldset>
+  <fieldset><legend>Tijd</legend><div class="knoppen" id="tijden"></div></fieldset>
+  <label for="fNaam">Je naam, die borduren we in het etiket</label>
+  <input id="fNaam" autocomplete="name" maxlength="40" aria-describedby="fout">
+  <p class="fout" id="fout" aria-live="polite"></p>
+  <button class="ga">Afspraak vastleggen</button>
+  <p class="klein">Dit is een voorbeeld: er wordt niets verstuurd of bewaard.</p>
+  <button type="button" class="terug" data-terug>Terug naar het pak</button>
+ </form>
+ <section id="klaar" aria-labelledby="t3" hidden>
+  <h1 id="t3" tabindex="-1"></h1>
+  <p id="klaarWaar"></p>
+  <p id="klaarWat" class="zacht" style="display:block;margin:0 0 12px"></p>
+  <p class="klein" style="margin:0 0 12px">Dit is een voorbeeld: er is niets verstuurd of bewaard.</p>
+  <button class="ga" type="button" data-terug>Terug naar het pak</button>
+ </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

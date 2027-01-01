@@ -1,0 +1,11 @@
+{
+ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+ "landingPage": "/wp-admin/edit.php?post_type=afspraak",
+ "login": true,
+ "steps": [
+  { "step": "setSiteLanguage", "language": "nl_NL" },
+  { "step": "setSiteOptions", "options": { "blogname": "Scharnier", "blogdescription": "Fysiotherapie in Deventer", "permalink_structure": "/%postname%/", "timezone_string": "Europe/Amsterdam" } },
+  { "step": "installTheme", "themeData": { "resource": "url", "url": "https://stongeren.github.io/freelance/praktijk/wp/scharnier.zip" }, "options": { "activate": true } },
+  { "step": "installPlugin", "pluginData": { "resource": "url", "url": "https://stongeren.github.io/freelance/praktijk/wp/scharnier-praktijk.zip" }, "options": { "activate": true } }
+ ]
+}

@@ -1,0 +1,107 @@
+*{box-sizing:border-box}
+:root{--munt:#c4dccb;--inkt:#1c1b19;--tape:#c9194b;--rand:clamp(20px,3.4vw,52px);--uit:cubic-bezier(.2,.8,.2,1)}
+html,body{height:100%}
+body{margin:0;-webkit-font-smoothing:antialiased}
+body .wp-site-blocks{display:grid;grid-template-rows:auto 1fr;height:calc(100dvh - var(--wp-admin--admin-bar--height,0px));overflow:hidden;padding:0}
+.wp-site-blocks>*,.wp-site-blocks>main>*{margin-block:0!important}
+.wp-site-blocks>header,.wp-site-blocks>.naar{grid-column:1}
+main{min-height:0;position:relative}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--inkt);outline-offset:3px;border-radius:4px}
+.naar{position:absolute;left:-999px;z-index:9;background:#fff;padding:12px}.naar:focus{left:12px;top:12px}
+@view-transition{navigation:auto}
+
+.kop{display:flex;align-items:center;gap:36px;padding:14px var(--rand);position:relative;z-index:3}
+.kop>*{margin:0}
+.kop .wp-block-site-title{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.kop .wp-block-site-title a{text-decoration:none;display:flex;align-items:center;min-height:48px}
+.bel{margin-left:auto!important}.kop>*,.menu ul,.menu li{margin-block:0!important}
+.menu .wp-block-navigation__container{gap:6px}
+.menu a,.bel a{display:flex!important;align-items:center;min-height:48px;padding:0 12px!important;text-decoration:none;font-weight:500}
+.menu a:hover,.bel a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.menu [aria-current]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.bel a{font-weight:700;padding-right:0!important}
+
+.wijzer{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,31rem) 1fr;grid-template-rows:1fr auto;padding:0 var(--rand) 28px}
+.pop{position:absolute;inset:-76px 0 0;z-index:0;overflow:hidden}
+.pop img{position:absolute;left:70%;top:0;height:100%;width:auto;transform:translateX(-50%);transition:opacity .4s}
+.pop canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;touch-action:pan-y;cursor:grab}
+.pop canvas.raak{cursor:pointer}
+.pop.klaar canvas{opacity:1}.pop.klaar img{opacity:0}
+.verhaal,.plekken{position:relative;z-index:1}
+.verhaal{align-self:center;pointer-events:none}
+.verhaal>*{pointer-events:auto}
+h1{font-size:clamp(44px,6.6vw,92px);line-height:.94;letter-spacing:-.045em;font-weight:600;margin:0 0 22px;text-wrap:balance}
+.tekst{font-size:clamp(18px,1.5vw,21px);line-height:1.45;margin:0;max-width:33ch}
+.oefening{margin:18px 0 0;max-width:33ch;font-weight:700;line-height:1.4}
+[hidden]{display:none!important}
+.tape{font:inherit;font-weight:700;color:#fff;background:var(--tape);border:0;border-radius:9px;min-height:54px;padding:0 24px;margin-top:26px;cursor:pointer;transition:background .15s,transform .15s}
+.tape:hover{background:#a8103b}.tape:active{transform:scale(.97)}.tape[disabled]{opacity:.55;cursor:default}
+.plekken{grid-column:1}
+.plekken ul{list-style:none;margin:0 0 0 -12px;padding:0;display:flex;flex-wrap:wrap;gap:0 2px;max-width:30rem}
+.plekken a{display:flex;align-items:center;min-height:46px;padding:0 12px;text-decoration:none;font-weight:600;font-size:19px;border-radius:8px;transition:background .15s}
+.plekken a:hover,.plekken a.wijst{background:rgba(255,255,255,.55)}
+.plekken [aria-current]{background:var(--tape)!important;color:#fff}
+
+/* afspraak */
+.agenda{display:grid;gap:16px;max-width:29rem;margin:0;border:0;padding:0}
+.agenda fieldset{border:0;margin:0;padding:0;min-width:0}
+.agenda legend,.agenda label{font-weight:600;padding:0;margin-bottom:6px;display:block}
+.rij{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rij.uren{grid-template-columns:repeat(6,1fr)}
+.rij button{font:inherit;font-weight:600;min-height:48px;border:2px solid transparent;border-radius:8px;background:rgba(255,255,255,.6);color:inherit;cursor:pointer;line-height:1.15;padding:4px;font-variant-numeric:tabular-nums}
+.rij button:hover:not([disabled]){background:#fff}
+.rij button[aria-pressed=true]{background:var(--inkt);color:#fff}
+.rij button[disabled]{background:none;color:#4b5a50;text-decoration:line-through;cursor:default}
+.rij small{display:block;font-size:14px;font-weight:500}
+.velden{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.agenda input{font:inherit;width:100%;min-height:50px;border:2px solid var(--inkt);border-radius:8px;background:#fff;color:inherit;padding:0 12px}
+.agenda .niet{position:absolute;left:-9999px}
+.fout{margin:0;font-weight:700;color:#8d0d32;min-height:1.5em}
+.acties{display:flex;align-items:center;gap:18px}.acties .tape{margin:0}
+.terug{font:inherit;font-weight:600;background:none;border:0;color:inherit;min-height:48px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.bezig-plannen h1{font-size:clamp(36px,4.2vw,58px);margin-bottom:16px}
+.eerlijk{font-size:16px;max-width:36ch;margin:18px 0 0}
+
+/* gewone pagina's */
+.blad{padding:0 var(--rand) 28px;display:flex;flex-direction:column;justify-content:center}
+.blad>*{position:relative;z-index:1}
+.blad>.pop{position:absolute}
+.blad .wp-block-post-content{max-width:32rem;min-height:0;overflow:auto;padding:4px;margin:-4px}.blad h1{margin-bottom:22px!important}
+.blad p{margin:18px 0 0}
+.wp-block-table{margin:0}.wp-block-table table{border-collapse:collapse;width:100%;font-size:20px}
+.wp-block-table td{border:0;border-bottom:2px solid rgba(28,27,25,.22)!important;padding:13px 0!important}
+.wp-block-table td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lid h2{margin:0;font-size:30px;letter-spacing:-.025em;line-height:1.1;font-weight:600}
+.lid h2 button{all:unset;cursor:pointer;box-sizing:border-box;min-height:52px;display:flex;align-items:center;border-radius:6px}
+.lid h2 button:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.lid h2 button:focus-visible{outline:3px solid var(--inkt);outline-offset:3px}
+.lid.aan h2{color:var(--tape)}
+.lid>div{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--uit);visibility:hidden}
+.lid.aan>div{visibility:visible}
+.lid:not(.aan)>div{height:0;overflow:hidden}
+.lid p{margin:0 0 8px;max-width:38ch}.dagen{font-weight:700}.lid.aan{padding-bottom:12px}
+
+@media(max-width:760px){
+ .kop{gap:4px;padding:6px 16px}
+ .kop .wp-block-site-title{font-size:22px}
+ .menu .wp-block-navigation__container{gap:0}
+ .menu a{padding:0 8px!important;font-size:16px}
+ .menu li:first-child{display:none!important}.bel{display:none}
+ .wijzer{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;padding:0 16px 14px}
+ .wijzer>.pop{inset:-52px 0 auto;height:66%}.wijzer.gekozen>.pop{height:58%}
+ .pop img{left:50%;transform:translateX(-50%) scale(.862)}
+ .verhaal{grid-row:2;align-self:end}
+ h1{font-size:42px;margin-bottom:10px}
+ .tekst{font-size:17px;line-height:1.4;max-width:none}.oefening{margin-top:8px;max-width:none;font-size:17px}
+ .tape{margin-top:14px;min-height:50px}
+ .plekken{grid-row:3;margin-top:10px}.plekken ul{margin-left:-6px;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+ .plekken a{font-size:17px;padding:0 6px;justify-content:center}
+ .bezig-plannen .plekken{display:none}.wijzer.bezig-plannen>.pop{height:32%}
+ .agenda{gap:10px;max-width:none}.rij.uren{grid-template-columns:repeat(3,1fr)}
+ .rij button{min-height:46px}
+ .bezig-plannen h1{font-size:30px;margin-bottom:8px}.fout{min-height:0}
+ .blad{justify-content:flex-end;padding:0 16px 20px}.blad>.pop{inset:-52px 0 auto;height:48%}.blad h1{margin-bottom:8px!important}
+ .wp-block-table table{font-size:17px}.blad p{margin-top:10px;font-size:16px}.wp-block-table td{padding:9px 0!important}
+ .lid h2{font-size:25px}.lid h2 button{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -39,7 +39,7 @@ footer button.kant:last-of-type{text-align:right}
 .meet,.maker{white-space:normal}.meet{color:#d6d3cc;font-size:15px;max-width:20ch}
 .maker{color:#d6d3cc;font-size:15px;max-width:19ch}
 :focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
-@media(max-width:900px){.wp span,.meet{display:none}#greep svg{top:24%;left:6px;width:44px;height:44px}footer{grid-template-columns:1fr 1fr;padding:8px 16px 12px;gap:6px 12px}.midden{grid-column:1/-1;grid-row:2;justify-content:space-between}.kant b{font-size:18px}.kant span{font-size:15px}.wp{padding:0 16px;min-height:48px;font-size:16px}.meet,.maker{white-space:normal}.meet{color:#d6d3cc;font-size:15px;max-width:20ch}
+@media(max-width:900px){footer{white-space:normal}.wp span,.meet{display:none}#greep svg{top:24%;left:6px;width:44px;height:44px}footer{grid-template-columns:1fr 1fr;padding:8px 16px 12px;gap:6px 12px}.midden{grid-column:1/-1;grid-row:2;justify-content:space-between}.kant b{font-size:18px}.kant span{font-size:15px}.wp{padding:0 16px;min-height:48px;font-size:16px}.meet,.maker{white-space:normal}.meet{color:#d6d3cc;font-size:15px;max-width:20ch}
 .maker{font-size:14px;text-align:right}footer button.kant{min-height:48px;padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -51,9 +51,9 @@ footer button.kant:last-of-type{text-align:right}
  <button id="greep" role="slider" aria-label="Schuif tussen de oude en de nieuwe site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Half oud, half nieuw"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 19l-9 9 9 9M35 19l9 9-9 9"/></svg></button>
 </div>
 <footer>
- <button class="kant" data-naar="100"><b>Oude site</b><span>9,2 MB, na 47 seconden klaar</span></button>
+ <button class="kant" data-naar="100"><b>Oude site</b><span>9,2 MB, klaar na 47 s</span></button>
  <div class="midden"><p class="meet">Gemeten met Lighthouse op een langzame telefoon</p><a class="wp" href="https://playground.wordpress.net/?blueprint-url=https://stongeren.github.io/freelance/praktijk/wp/blauwdruk.json" target="_blank" rel="noopener">Open de beheerkant<span>&nbsp;in WordPress</span></a><a class="maker" href="../">Gemaakt door Stefano van Tongeren</a></div>
- <button class="kant" data-naar="0"><b>Nieuwe site</b><span>0,1 MB, na 2 seconden klaar</span></button>
+ <button class="kant" data-naar="0"><b>Nieuwe site</b><span>0,1 MB, klaar na 1 s</span></button>
 </footer>
 <script>
 const vak=document.querySelector('#vak'),greep=document.querySelector('#greep'),oud=document.querySelector('#oud'),nieuw=document.querySelector('#nieuw');let x=50;

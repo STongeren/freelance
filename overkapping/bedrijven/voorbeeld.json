@@ -1,0 +1,10 @@
+{
+  "naam": "Voorbeeld Houtbouw",
+  "titel": "Stel je veranda samen",
+  "kleur": "#8a3b12",
+  "mail": "info@voorbeeld.example",
+  "echtePrijzen": false,
+  "maten": { "w": [300, 1000], "d": [250, 400], "h": [220, 260] },
+  "opties": { "roof": ["plat", "schuin"], "tint": ["naturel", "zwart"] },
+  "prijs": { "basis": 1400, "m2": 230, "plat": 1, "schuin": 1.1, "hoogte": 400, "hout": 95, "glas": 310, "kleur": 18 }
+}

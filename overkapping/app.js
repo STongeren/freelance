@@ -6,6 +6,22 @@ const OPTIONS = { roof: ['plat', 'schuin', 'punt'], left: ['open', 'hout', 'glas
 const RANGE = { w: [300, 800], d: [250, 500], h: [220, 300] };
 const state = { w: 500, d: 350, h: 240, roof: 'plat', left: 'hout', back: 'hout', right: 'open', tint: 'naturel' };
 
+/* ---------- een bedrijf: ?b=naam leest bedrijven/naam.json, zonder ?b verandert er niets ---------- */
+const PRIJS = { basis: 1150, m2: 205, plat: 1, schuin: 1.08, punt: 1.25, hoogte: 400, hout: 85, glas: 280, kleur: 14 };
+const slug = new URLSearchParams(location.search).get('b');
+const B = /^[a-z0-9-]{1,40}$/.test(slug || '') ? await fetch(`bedrijven/${slug}.json`).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+if (B) {
+  for (const k in PRIJS) if (Number.isFinite(B.prijs?.[k]) && B.prijs[k] >= 0) PRIJS[k] = B.prijs[k];
+  for (const k in RANGE) {
+    const m = B.maten?.[k];
+    if (Array.isArray(m) && m[0] > 0 && m[1] > m[0]) { RANGE[k] = m.slice(0, 2); Object.assign($('#' + k), { min: m[0], max: m[1] }); state[k] = Math.min(m[1], Math.max(m[0], state[k])); }
+  }
+  for (const k in OPTIONS) {
+    const o = B.opties?.[k]?.filter(v => OPTIONS[k].includes(v));
+    if (o?.length) { OPTIONS[k] = o; if (!o.includes(state[k])) state[k] = o[0]; }
+  }
+}
+
 // A configuration lives in the address, so it can be shared. Unknown values are ignored.
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) {
   if (RANGE[k] && Number.isFinite(+v)) state[k] = Math.min(RANGE[k][1], Math.max(RANGE[k][0], Math.round(+v)));
@@ -25,9 +41,9 @@ const bays = w => Math.ceil((w - POST) / 4);
 function price(s) {
   const w = s.w / 100, d = s.d / 100, h = s.h / 100, H = heights({ w, d, h, roof: s.roof });
   const side = d * (s.roof === 'punt' ? (H.b + H.m) / 2 : (H.b + H.f) / 2);
-  let p = 1150 + w * d * 205 * { plat: 1, schuin: 1.08, punt: 1.25 }[s.roof] + (h - 2.2) * 400;
-  for (const [k, area] of [['left', side], ['right', side], ['back', w * h]]) p += area * { open: 0, hout: 85, glas: 280 }[s[k]];
-  if (s.tint !== 'naturel') p += w * d * 14;
+  let p = PRIJS.basis + w * d * PRIJS.m2 * PRIJS[s.roof] + Math.max(0, h - 2.2) * PRIJS.hoogte;
+  for (const [k, area] of [['left', side], ['right', side], ['back', w * h]]) p += area * (PRIJS[s[k]] || 0);
+  if (s.tint !== 'naturel') p += w * d * PRIJS.kleur;
   return Math.round(p / 10) * 10;
 }
 
@@ -317,5 +333,20 @@ for (const k of ['w', 'd', 'h']) $('#' + k).addEventListener('input', e => { sta
 $$('.seg[data-key]').forEach(s => s.addEventListener('click', e => { const v = e.target.closest('button')?.dataset.v, k = s.dataset.key; if (!v || state[k] === v) return; state[k] = v; if (k in grow) grow[k] = .02; paint(); }));
 $$('[data-view]').forEach(b => b.addEventListener('click', () => { document.body.classList.toggle('two', b.dataset.view === '2d'); $$('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
 $('#print').addEventListener('click', () => print());
+if (B) {
+  $$('.seg[data-key]').forEach(s => { const mag = OPTIONS[s.dataset.key]; s.replaceChildren(...[...s.children].filter(b => mag.includes(b.dataset.v))); if (mag.length < 2) s.closest('.row').hidden = true; });
+  document.body.classList.add('bedrijf');
+  if (/^#[0-9a-f]{6}$/i.test(B.kleur || '')) document.documentElement.style.setProperty('--wood', B.kleur);
+  $('#merk').textContent = B.naam; $('#merk').hidden = false; document.title = `Stel je overkapping samen, ${B.naam}`;
+  if (B.titel) $('h1').textContent = B.titel;
+  $('#soort').textContent = B.echtePrijzen ? 'Richtprijs, inclusief btw' : 'Voorbeeldprijs, inclusief btw';
+  if (B.mail) {
+    const a = $('#vraag'); a.hidden = false; $('#print').textContent = 'Tekening';
+    a.addEventListener('click', () => {
+      const s = state, tekst = ['Hallo,', '', 'Ik wil graag een offerte voor deze overkapping:', '', `Breedte ${s.w} cm, diepte ${s.d} cm, hoogte ${s.h} cm`, `Dak: ${s.roof}`, `Wand links: ${s.left}, achter: ${s.back}, rechts: ${s.right}`, `Kleur: ${s.tint}`, `Prijs op de site: € ${price(s).toLocaleString('nl-NL')}`, '', `Mijn ontwerp: ${location.href}`, '', 'Naam:', 'Telefoon:', 'Plaats:'].join('\r\n');
+      a.href = `mailto:${B.mail}?subject=${encodeURIComponent('Offerte overkapping')}&body=${encodeURIComponent(tekst)}`;
+    });
+  }
+}
 addEventListener('resize', drawing);
 paint(); requestAnimationFrame(tick);

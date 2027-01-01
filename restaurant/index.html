@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zilt, reserveringen en tafels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Rethink+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#3a1020;--paper:#fff7f1;--wine:#8c1f3b;--line:#3a102022}
+html,body{height:100%;overflow:hidden;background:#f0a98c}
+body{font:500 16px/1.4 "Rethink Sans",sans-serif;color:var(--paper)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;background:linear-gradient(#2a0a18aa,#2a0a1800 18%,#2a0a1800 66%,#2a0a18dd);opacity:.5;transition:opacity .6s}.near::after{opacity:1}header,footer,.card,#move{z-index:2}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:22px 30px;pointer-events:none}
+header>*{pointer-events:auto}
+.logo{font:400 34px/1 Caprasimo,serif}
+.btn{height:48px;padding:0 22px;border-radius:24px;font-weight:700;background:var(--paper);color:var(--ink);white-space:nowrap}
+.btn.wine{background:var(--wine);color:#fff}
+.btn.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.acts{display:flex;gap:10px}
+footer{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:34px;align-items:end;padding:0 30px 26px}
+#clock{font:400 92px/.85 Caprasimo,serif;width:280px}
+#count{margin-top:14px;font-weight:600;font-size:17px}
+.time{position:relative;height:92px}
+.time svg{position:absolute;inset:0 0 24px;width:100%;height:68px;overflow:visible}
+.time input{position:absolute;inset:0 0 24px;width:100%;height:68px;opacity:0;cursor:ew-resize;margin:0}
+.time input:focus-visible+.knob{outline:3px solid #ffd27a;outline-offset:3px}
+.knob{position:absolute;bottom:13px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--paper);pointer-events:none}
+.hours{position:absolute;inset:auto 0 -4px;height:20px;font-size:14px;font-weight:600}
+.hours i{font-style:normal}.hours span{position:absolute;transform:translateX(-50%)}
+#play{width:64px;height:64px;border-radius:50%;background:var(--paper);display:grid;place-items:center;margin-bottom:10px}
+#play svg{fill:var(--ink)}
+.card{position:fixed;background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;width:320px;visibility:hidden;opacity:0;transition:opacity .15s}
+.card.on{visibility:visible;opacity:1}
+.card h2{font:400 27px/1.1 Caprasimo,serif;padding-right:38px;overflow-wrap:anywhere}
+.card p{margin-top:8px}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.x:hover{background:var(--line)}
+.row{display:flex;gap:10px;margin-top:18px}.row .btn{flex:1;padding:0 10px}
+#list,#form{right:30px;top:92px}
+#list{width:350px;max-height:calc(100% - 250px);overflow:auto}
+#list li{list-style:none;border-top:1px solid var(--line)}#list ul{padding:0;margin-top:14px}
+#list li button{display:grid;grid-template-columns:54px 1fr auto;width:100%;text-align:left;padding:11px 0;gap:8px}
+#list li button:hover{color:var(--wine)}#list b{font-weight:700}
+label{display:block;font-weight:700;margin-top:16px}
+label input,label select{display:block;width:100%;height:48px;margin-top:6px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#adv{min-height:46px;margin-top:16px}
+#adv button{font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 10px 6px 0}
+.err{color:#b3122e;font-weight:700}
+#move{position:fixed;left:50%;top:26px;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:26px;padding:4px 6px 4px 22px;display:none;align-items:center;gap:14px;font-weight:700;white-space:nowrap}
+#move.on{display:flex}#move .btn{height:42px}
+footer,.acts{transition:opacity .8s}.closed footer,.closed .acts{opacity:0;pointer-events:none}
+@media(max-width:760px){
+header{padding:16px}.logo{font-size:28px}.btn{height:46px;padding:0 16px}
+footer{grid-template-columns:1fr auto;gap:12px 16px;padding:0 20px 18px}
+#clock{font-size:62px;width:auto}#count{margin-top:8px;font-size:15px}
+.time{grid-column:1/-1;grid-row:2}#play{width:56px;height:56px;margin:0}
+.card,#list,#form{left:12px!important;right:12px!important;top:auto!important;bottom:12px;width:auto;max-height:78%;overflow:auto}
+.hours i{display:none}
+#move{top:74px;font-size:15px}
+}
+</style></head><body>
+<canvas id="c" aria-label="Het restaurant in 3D. Klik op een tafel."></canvas>
+<header><button class="logo" aria-label="Zilt, open de zaak opnieuw">Zilt</button><div class="acts"><button class="btn line" id="bList" style="background:#fff7f1;box-shadow:none">Lijst</button><button class="btn" style="background:#ffd27a" id="bAdd">Reserveren</button></div></header>
+<div id="move"><span>Kies een verlichte tafel</span><button class="btn wine" id="moveX">Stop</button></div>
+<footer>
+<div><div id="clock">19:30</div><div id="count" aria-live="off"></div></div>
+<div class="time"><svg preserveAspectRatio="none" viewBox="0 0 390 68" aria-hidden="true"><path id="a0" fill="#fff7f1" opacity=".38"/><path id="a1" fill="#fff7f1"/></svg>
+<input id="t" type="range" min="1020" max="1410" step="1" aria-label="Tijd van de avond"><div class="knob" id="knob"></div><div class="hours" id="hours"></div></div>
+<button id="play" aria-label="Speel de avond af"><svg width="22" height="24" viewBox="0 0 22 24"><path id="pi" d="M3 1l18 11L3 23z"/></svg></button>
+</footer>
+<section class="card" id="card" aria-live="polite"></section>
+<section class="card" id="list"></section>
+<form class="card" id="form" novalidate></form>
+<script type="module" src="app.js"></script>
+</body></html>

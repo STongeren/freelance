@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stefano van Tongeren, websites, apps en systemen</title>
+<meta name="description" content="Websites, apps en systemen op maat. Je betaalt pas als het goed is.">
+<meta property="og:title" content="Stefano van Tongeren maakt websites, apps en systemen">
+<meta property="og:description" content="Bekijk mijn werk. Je betaalt pas als het goed is.">
+<meta property="og:image" content="https://stongeren.github.io/freelance/beeld/deel.jpg">
+<meta property="og:url" content="https://stongeren.github.io/freelance/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://stongeren.github.io/freelance/">
+<link rel="icon" href="beeld/icoon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--paper:#fff;--ink:#161616;--open:cubic-bezier(.2,.8,.2,1)}
+html,body{height:100%}
+body{font:500 17px/1.4 'Mona Sans',system-ui,sans-serif;font-stretch:100%;color:var(--ink);background:var(--paper);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+a{color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:24px 28px}
+h1{font-size:clamp(22px,2.4vw,36px);line-height:1.1;font-weight:750;letter-spacing:-.025em;max-width:28ch;text-wrap:balance}
+.own{margin-top:8px;color:#555}
+.deal{display:flex;align-items:center;gap:24px;flex:none}
+.deal p{max-width:16ch;text-align:right;line-height:1.3}
+.cta{display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;min-height:52px;padding:0 24px;border-radius:26px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.cta:hover{background:#3a3a3a}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+main{display:flex;gap:6px;min-height:0;padding:0 6px 6px}
+article{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:10px;background:var(--c);color:#fff;transition:flex-grow .65s var(--open)}
+article.on{flex-grow:7}
+article img{position:absolute;top:0;left:50%;height:79%;width:max(100%,var(--w,900px));max-width:none;object-fit:cover;object-position:var(--x,50%) 50%;transform:translateX(-50%)}
+article::after{content:"";position:absolute;inset:55% 0 21%;background:linear-gradient(transparent,var(--c));pointer-events:none}
+h2{position:absolute;z-index:2;left:0;bottom:0;margin:0;font-size:clamp(26px,2.6vw,38px);line-height:1;font-weight:800;letter-spacing:-.02em}
+h2 button{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:20px;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);font-stretch:75%}
+article:not(.on){cursor:pointer}
+.more{position:absolute;z-index:2;left:28px;right:28px;bottom:26px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px 24px;opacity:0;visibility:hidden;transition:opacity .2s}
+.on .more{opacity:1;visibility:visible;transition:opacity .35s .25s}
+.on h2{visibility:hidden}
+.name{grid-column:1/-1;font-size:clamp(48px,6.4vw,104px);line-height:.95;font-weight:850;letter-spacing:-.04em;font-stretch:75%;transition:font-stretch .8s .1s var(--open)}
+.on .name{font-stretch:125%}
+.more p{font-size:19px;line-height:1.35;max-width:38ch}
+.go{flex:none;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none}
+.go::before{content:"";position:absolute;inset:-100vh -28px -26px}
+.go:focus-visible{outline-color:#fff}
+@media(max-width:760px){
+ header{padding:16px 16px 14px;gap:12px}
+ h1{font-size:19px;max-width:17ch;font-stretch:92%}.own{font-size:15px;margin-top:4px}.go span{position:absolute;opacity:0;pointer-events:none}article.on img{height:70%}article.on::after{inset:45% 0 30%}
+ .deal p{display:none}.cta{min-height:48px;padding:0 18px;font-size:16px}.cta span{display:none}
+ main{flex-direction:column}
+ article.on{flex-grow:5.2}
+ article img{width:100%}
+ h2{top:0;display:flex;align-items:center;font-size:24px}
+ h2 button{writing-mode:initial;transform:none;padding:12px 16px;font-stretch:110%}
+  article:not(.on) img{height:100%}article:not(.on)::after{inset:0;background:linear-gradient(90deg,var(--c) 20%,transparent)}
+ .more{left:16px;right:16px;bottom:16px;gap:12px}
+ .name{font-size:40px}.on .name{font-stretch:115%}
+ .more p{font-size:16px;max-width:24ch}.go{min-height:48px;padding:0 18px}
+ .go::before{inset:-100vh -16px -16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Stefano van Tongeren maakt websites, apps en systemen</h1><p class="own">Eigen projecten. Klik en probeer ze uit.</p></div>
+ <div class="deal"><p>Je betaalt pas als het goed is.</p><a class="cta" href="https://freelancer.nl/freelancers/stefano-c474dbb2">Stuur <span>een</span>bericht</a></div>
+</header>
+<main>
+ <article style="--c:#4a1420" class="on"><img src="beeld/restaurant.webp" alt="Restaurant in 3D met gedekte tafels en gasten"><h2><button>Zilt</button></h2><div class="more"><div class="name">Zilt</div><p>Gasten kiezen zelf hun tafel. Het restaurant ziet de hele avond in één beeld.</p><a class="go" href="restaurant/">Open<span>&nbsp;Zilt</span></a></div></article>
+ <article style="--c:#8e0b10"><img src="beeld/lampen.webp" alt="Zwarte kat trekt aan het koord van een rode lamp"><h2><button>Trekkoord</button></h2><div class="more"><div class="name">Trekkoord</div><p>Webshop waar je de lamp aan ziet gaan voordat je hem koopt.</p><a class="go" href="lampen/">Open<span>&nbsp;Trekkoord</span></a></div></article>
+ <article style="--c:#1d5f93"><img src="beeld/fietsen.webp" alt="Rode fiets in de werkplaats van een fietsenmaker"><h2><button>Slag</button></h2><div class="more"><div class="name">Slag</div><p>Wijs aan wat er stuk is, zie de prijs en plan de reparatie.</p><a class="go" href="fietsen/">Open<span>&nbsp;Slag</span></a></div></article>
+ <article style="--c:#3b2413"><img src="beeld/overkapping.webp" alt="Houten overkapping in een tuin in de avond"><h2><button>Overkapping</button></h2><div class="more"><div class="name">Overkapping</div><p>Klanten stellen hun overkapping samen en zien meteen de prijs.</p><a class="go" href="overkapping/">Stel samen</a></div></article>
+ <article style="--c:#16254f"><img src="beeld/cybersim.webp" alt="Beveiligingskamer in 3D met dieren achter computers"><h2><button>CyberSim</button></h2><div class="more"><div class="name">CyberSim</div><p>Leerplatform met accounts, lessen en een spel in de browser.</p><a class="go" href="https://www.playcybersim.com">Open<span>&nbsp;CyberSim</span></a></div></article>
+</main>
+<script>
+const all=[...document.querySelectorAll('article')],main=document.querySelector('main'),wide=matchMedia('(min-width:761px)'),mouse=matchMedia('(hover:hover)');
+const open=a=>all.forEach(b=>{const on=b===a;b.classList.toggle('on',on);b.querySelector('h2 button').setAttribute('aria-expanded',on)});
+/* het beeld houdt de breedte van een open vak, zodat het niet meerekt */
+const size=()=>main.style.setProperty('--w',(main.clientWidth*7/11|0)+'px');size();addEventListener('resize',size);
+let t;all.forEach(a=>{a.addEventListener('click',()=>{if(!a.classList.contains('on'))open(a)});a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&wide.matches&&mouse.matches){clearTimeout(t);t=setTimeout(open,90,a)}})});main.addEventListener('pointerleave',()=>clearTimeout(t));open(all[0]);
+</script>
+</body>
+</html>

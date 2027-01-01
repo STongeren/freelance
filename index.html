@@ -32,7 +32,7 @@ main{display:flex;gap:6px;min-height:0;padding:0 6px 6px}
 article{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:10px;background:var(--c);color:#fff;transition:flex-grow .65s var(--open)}
 article.on{flex-grow:7}
 article img{position:absolute;top:0;left:50%;height:79%;width:max(100%,var(--w,900px));max-width:none;object-fit:cover;object-position:var(--x,50%) 50%;transform:translateX(-50%)}
-article::after{content:"";position:absolute;inset:55% 0 21%;background:linear-gradient(transparent,var(--c));pointer-events:none}
+article::after{content:"";position:absolute;inset:55% 0 calc(21% - 2px);background:linear-gradient(transparent,var(--c));pointer-events:none}
 h2{position:absolute;z-index:2;left:0;bottom:0;margin:0;font-size:clamp(26px,2.6vw,38px);line-height:1;font-weight:800;letter-spacing:-.02em}
 h2 button{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:20px;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);font-stretch:75%}
 article:not(.on){cursor:pointer}
@@ -47,7 +47,7 @@ article:not(.on){cursor:pointer}
 .go:focus-visible{outline-color:#fff}
 @media(max-width:760px){
  header{padding:16px 16px 14px;gap:12px}
- h1{font-size:19px;max-width:17ch;font-stretch:92%}.own{font-size:15px;margin-top:4px}.go span{position:absolute;opacity:0;pointer-events:none}article.on img{height:70%}article.on::after{inset:45% 0 30%}
+ h1{font-size:19px;max-width:17ch;font-stretch:92%}.own{font-size:15px;margin-top:4px}.go span{position:absolute;opacity:0;pointer-events:none}article.on img{height:70%}article.on::after{inset:45% 0 calc(30% - 2px)}
  .deal p{display:none}.cta{min-height:48px;padding:0 18px;font-size:16px}.cta span{display:none}
  main{flex-direction:column}
  article.on{flex-grow:5.2}

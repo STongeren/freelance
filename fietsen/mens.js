@@ -64,8 +64,8 @@ function eyeMat(U) {
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vL;uniform vec3 uEye,cIris,cSkin,cHair;uniform vec4 uLook;uniform vec2 uLid;float rgE;
 void main() {`).replace('#include <color_fragment>', `float sx=sign(vL.x);vec3 n=normalize(vL-vec3(sx*uEye.x,uEye.y,uEye.z));n.x*=sx;
 vec3 g=normalize(vec3(uLook.x*sx+.05,uLook.y,1.));float a=acos(clamp(dot(n,g),-1.,1.)),w=fwidth(a)+1e-4;
-vec3 c=mix(vec3(.96,.95,.93),vec3(.78,.74,.74),smoothstep(.45,.95,a));
-vec3 ir=cIris*(.55+.6*smoothstep(.1,.44,a));ir*=1.-.7*smoothstep(.36,.44,a);c=mix(c,ir,1.-smoothstep(.43-w,.43+w,a));c=mix(c,vec3(.02),1.-smoothstep(.2-w,.2+w,a));
+vec3 c=mix(vec3(.9,.885,.86),vec3(.72,.68,.68),smoothstep(.45,.95,a));
+vec3 ir=cIris*(.55+.6*smoothstep(.12,.53,a));ir*=1.-.7*smoothstep(.44,.53,a);c=mix(c,ir,1.-smoothstep(.52-w,.52+w,a));c=mix(c,vec3(.02),1.-smoothstep(.25-w,.25+w,a));
 vec3 hl=normalize(g+vec3(-.3*sx,.34,0.));float ha=acos(clamp(dot(n,hl),-1.,1.));float em=1.-smoothstep(.085-w,.085+w,ha);c=mix(c,vec3(1.),em);
 float up=mix(.52,-.3,uLid.x)+uLook.y*.45-.38*n.x*n.x-.1*n.x,lo=mix(-.6,-.32,max(uLid.x,uLid.y))+uLook.y*.25+.3*n.x*n.x;
 float wl=fwidth(n.y)+1e-4,lidU=smoothstep(up-wl,up+wl,n.y),lidL=1.-smoothstep(lo-wl,lo+wl,n.y);
@@ -115,7 +115,7 @@ export class Mens {
   _hand(i, P, d1, n, w, off, isV) { const a = this.arm[i], s = a.s, k = this.k; _a.copy(d1).normalize(); _b.copy(n).addScaledVector(_a, -n.dot(_a)).normalize(); if (s < 0) { _a.x *= -1; _b.x *= -1; }
     if (isV) _c.crossVectors(_a, _b); else { _c.copy(_a); _a.crossVectors(_b, _c); } // nu: _c = u, _a = v, _b = n (links)
     _m.makeBasis(_c, _a, _b).multiply(k.M0t); _q0.setFromRotationMatrix(_m); if (s < 0) mirQ(_q0);
-    if (a.was && a.rate < 1) a.hq.slerp(_q0, a.rate); else a.hq.copy(_q0); _d.copy(off); if (s < 0) _d.x *= -1; _d.applyQuaternion(a.hq).multiplyScalar(-1).add(P); a.T.lerp(_d, w); a.has = Math.max(a.has, w); }
+    a.of = a.of || off.clone(); if (a.was && a.rate < 1) { a.hq.slerp(_q0, a.rate); a.of.lerp(off, a.rate); } else { a.hq.copy(_q0); a.of.copy(off); } _d.copy(a.of); if (s < 0) _d.x *= -1; _d.applyQuaternion(a.hq).multiplyScalar(-1).add(P); a.T.lerp(_d, w); a.has = Math.max(a.has, w); }
   /* waar de greep van een hand nu is (na solve), in de ruimte van de figuur */
   gripPos(i, out = V()) { const a = this.arm[i]; out.copy(this.k.grip); if (a.s < 0) out.x *= -1; return out.applyQuaternion(a.Q).add(a.wrist); }
   solve() {
@@ -170,6 +170,10 @@ export class Mens {
       else f.pitch += (0 - f.pitch) * (1 - Math.exp(-dt * 14));
       /* naar de ruimte van de figuur */
       const L = this.leg[i]; _c.copy(f.p).sub(P).applyAxisAngle(UP, -yaw).multiplyScalar(1 / sc); L.T.set(_c.x, k.ankle.y + f.h, _c.z + k.ankle.z); L.yaw = wrap(f.yaw - yaw); L.pitch = f.pitch; }
+    /* een standvoet die te ver achterblijft (scherpe bocht): even meeslepen en meteen een stap zetten, niet door de knieen zakken */
+    for (let i = 0; i < 2; i++) { const f = W.f[i], L = this.leg[i]; if (f.sw) continue; const hx = L.T.x - L.s * k.stance - X.px.x, hz = L.T.z - k.ankle.z, dd = Math.hypot(hx, hz), far = .43; if (dd <= far) continue;
+      L.T.x -= hx * (1 - far / dd); L.T.z -= hz * (1 - far / dd); _c.set(L.T.x, 0, L.T.z - k.ankle.z).multiplyScalar(sc).applyAxisAngle(UP, yaw); f.p.x = P.x + _c.x; f.p.z = P.z + _c.z;
+      const ot = W.f[1 - i]; if (!ot.sw || ot.u > .6) { f.sw = true; f.u = f.u0 = 0; f.from.copy(f.p); f.fy = f.yaw; f.settle = !walking; f.win = Math.floor(W.ph + i * .5); } }
     /* heup: hoogte volgt uit de benen, gewicht naar de standvoet, bekken draait mee met de stap */
     const L0 = this.leg[0], L1 = this.leg[1], f0 = W.f[0], f1 = W.f[1], sL = L0.T.z - L1.T.z, sup = f0.sw === f1.sw ? (L0.T.x + L1.T.x) / 2 : f0.sw ? L1.T.x : L0.T.x;
     X.px.to(sup * (walking ? .3 : .5) + (o.shift ?? 0), dt); X.pyaw.to(cl(-sL * .36, -.22, .22), dt); X.lean.to(cl(spd * .035, 0, .09), dt);
@@ -182,6 +186,14 @@ export class Mens {
     /* armen zwaaien tegen de benen in */
     X.aL.to(-sL * 1.05, dt); X.aR.to(sL * 1.05, dt); this.swing = sL;
   }
+  /* ---------- zitten: u = 0 staat, 1 zit; seat = hoogte van de zitting ---------- */
+  sit(dt, o = {}) { const k = this.k, u = cl(o.u ?? 1), e = sm(u), mid = Math.sin(Math.PI * u), py = ((o.seat ?? .485) + .092 - k.hipY) * e;
+    this.pel.p.set(o.shift ?? 0, py, (o.back ?? 0) * e - .06 * mid); this.pel.r.set((o.pitch ?? -.04) * e + .1 * mid, o.yaw ?? 0, o.roll ?? 0); this.sp.set((o.lean ?? 0) + .4 * mid, o.twist ?? 0, o.side ?? 0);
+    for (let i = 0; i < 2; i++) { const L = this.leg[i], s = L.s, fz = (o.feet ?? .3) + (i ? -1 : 1) * (o.stagger ?? .02); L.T.set(s * (k.stance + (o.wide ?? .03) * e), k.ankle.y + .025 * mid, k.ankle.z + fz * e); L.pitch = (o.toe ?? .5) * e; L.yaw = s * (.12 + (o.splay ?? 0)); L.pole.set(s * (.1 + (o.knee ?? 0)), .3, 1); } }
+  /* iets in de hand leggen: +y van het ding loopt langs de vuist omhoog (duimkant) */
+  hold(i, obj, at = this.k.grip) { const k = this.k, s = i ? -1 : 1, y = V(s * k.hv.x, k.hv.y, k.hv.z), z = V(s * k.hn.x, k.hn.y, k.hn.z), x = V().crossVectors(y, z); obj.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); obj.position.set(s * at.x, at.y, at.z); this.bone[this.iA[i] + 4].add(obj); return obj; }
+  /* de mond, in de ruimte van de figuur (stand van het vorige beeld) */
+  mouth(out = V()) { const r = this.rest[4], hd = this.meta.head; out.set(0, (1.563 - hd[2]) * hd[1] + hd[0] - r.y, .128 * hd[1] - r.z); this.g.updateWorldMatrix(true, false); this.bone[0].updateMatrixWorld(true); this.bone[4].localToWorld(out); return this.g.worldToLocal(out); }
   /* losse arm: hangt en zwaait. th = hoek naar voren, out = van het lijf af */
   hang(i, th = (i ? this.X.aR.x : this.X.aL.x), out = .05, bend = 0, w = 1) { const a = this.arm[i], k = this.k, s = a.s, L = (k.lU + k.lF) * (.965 - .06 * Math.max(0, th) - bend);
     _a.copy(this.home[this.iA[i] + 1]).applyQuaternion(this.QcPrev || ID).add(this.pCPrev || _b.set(0, 0, 0)); _b.set(s * (out + .02), -Math.cos(th) * L, Math.sin(th) * L + .025).applyAxisAngle(UP, this.pel.r.y * .5); _a.add(_b);

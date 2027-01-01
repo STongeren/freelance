@@ -113,7 +113,7 @@ export function maakMonteur(o) {
       g.updateMatrixWorld(true);
       for (const [s, i, Hs, ws, cs, ts] of [['L', 0, HL, X.wL, X.cL, X.tL], ['R', 1, HR, X.wR, X.cR, X.tR]]) { const w = want[s], on = w.m ? w.w : 0; ws.to(on > .02 ? 1 : 0, dt); const ww = cl(ws.x) * (w.m ? cl(w.w * 1.0) : 1);
         h.hang(i, undefined, i ? .05 : .05, 0); const A = h.arm[i];
-        if (w.m) { { const ff = 2.4 + (w.f - 2.4) * cl(ws.x) ** 3; Hs.p.s.forEach(q => q.f = ff * 6.2832); } if (ws.x < .03 && !Hs.live) Hs.p.set(A.T); Hs.live = true; Hs.p.to(w.P, dt); A.rate = 1 - Math.exp(-dt * (2.4 + (w.f - 2.4) * cl(ws.x) ** 3) * 2.4); Hs.v.copy(w.v); Hs.n.copy(w.n); Hs.m = w.m; } else if (ws.x < .03) Hs.live = false;
+        if (w.m) { { const far = ss(.05, .26, Hs.p.p.distanceTo(w.P)), f1 = w.f + (Math.min(w.f, 2.1) - w.f) * far, ff = 2.1 + (f1 - 2.1) * cl(ws.x) ** 3; Hs.p.s.forEach(q => q.f = ff * 6.2832); } if (ws.x < .03 && !Hs.live) Hs.p.set(A.T); Hs.live = true; Hs.p.to(w.P, dt); A.rate = 1 - Math.exp(-dt * (2.4 + (w.f - 2.4) * cl(ws.x) ** 3) * 2.4); Hs.v.copy(w.v); Hs.n.copy(w.n); Hs.m = w.m; } else if (ws.x < .03) Hs.live = false;
         if (ws.x > .01 && Hs.live) { const www = cl(ws.x) * (w.m ? 1 : 1); if (Hs.m === 1) h.grip(i, Hs.p.p, Hs.v, Hs.n, www); else h.palm(i, Hs.p.p, Hs.v, Hs.n, www); if (Hs.m === 1 || w.m) A.pole.set(A.s * .75, -.45, -.5); }
         A.curl = cs.to(w.m ? w.curl : (i === 1 && tool ? 1 : .32), dt); A.thumb = ts.to(w.m ? w.th : (i === 1 && tool ? 1 : .25), dt); }
       X.nod.to(wantB.nod, dt); X.brow.to(wantB.brow, dt); X.sq.to(wantB.squint, dt); h.squint = X.sq.x; h.U.uFace.value.x = X.brow.x * .8; h.U.uFace.value.y = .55 + .35 * cl(X.nod.x);

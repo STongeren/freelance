@@ -1,4 +1,5 @@
 import * as T from './three.module.js';
+import { maakMensen } from './mensen.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const OPTIONS = { roof: ['plat', 'schuin', 'punt'], left: ['open', 'hout', 'glas'], back: ['open', 'hout', 'glas'], right: ['open', 'hout', 'glas'], tint: ['naturel', 'grijs', 'zwart'] };
@@ -134,17 +135,8 @@ const ob = new T.Object3D(); let mown = ''; function mow(w, d) { const k = w.toF
 /* ---------- life under the roof ---------- */
 const life = new T.Group(); scene.add(life); const people = [], cloth = ['#e4572e', '#2e6e8e', '#f2c14e', '#e9e4d8'].map(c => mk(c, .85)), skins = ['#e8b18d', '#8d5a3c', '#f0c3a2'].map(c => mk(c, .65)), hairs = ['#3a2418', '#16110f', '#c98d3f'].map(c => mk(c, .9)), jeans = mk('#34435a', .9);
 const torso = new T.LatheGeometry([[0, 0], [.13, .01], [.14, .1], [.12, .24], [.155, .4], [.14, .46], [.05, .52], [.045, .57], [0, .57]].map(p => new T.Vector2(...p)), 24), limbA = new T.CapsuleGeometry(.04, .2, 4, 10).translate(0, -.12, 0), limbB = new T.CapsuleGeometry(.033, .18, 4, 10).translate(0, -.11, 0), thigh = new T.CapsuleGeometry(.064, .3, 4, 12).rotateX(Math.PI / 2), shin = new T.CapsuleGeometry(.047, .28, 4, 12);
-function person(k, x, z, ry) {
-  const g = new T.Group(); g.position.set(x, .53, z); g.rotation.y = ry; life.add(g); const t = put3(torso, cloth[k], 0, 0, 0, g); t.scale.z = .82; const hd = new T.Group(); hd.position.y = .67; g.add(hd);
-  put3(new T.SphereGeometry(.118, 24, 18), skins[k % 3], 0, 0, 0, hd); const h = put3(new T.SphereGeometry(.128, 24, 16, 0, 7, 0, 1.75), hairs[k % 3], 0, .012, -.014, hd); h.rotation.x = -.5;
-  if (k === 1) put3(new T.SphereGeometry(.06, 14, 10), hairs[k % 3], 0, .12, -.1, hd); if (k === 2) { const p = put3(new T.CapsuleGeometry(.045, .16, 5, 12), hairs[2], 0, -.09, -.12, hd); p.rotation.x = .2; }
-  for (const s of [-1, 1]) { const e = put3(new T.SphereGeometry(.013, 8, 6), mk('#15110f', .2), s * .04, .01, .108, hd, false); e.scale.y = 1.3; put3(thigh, jeans, s * .08, .04, .2, g); put3(shin, jeans, s * .08, -.2, .4, g); const f = put3(new T.SphereGeometry(.055, 12, 8), white, s * .08, -.43, .44, g); f.scale.set(.85, .6, 1.6); }
-  put3(new T.SphereGeometry(.017, 8, 6), skins[k % 3], 0, -.012, .12, hd, false);
-  const arms = [1, -1].map(s => { const u = new T.Group(), l = new T.Group(); u.position.set(s * .165, .41, 0); l.position.y = -.25; u.add(l); g.add(u); put3(limbA, cloth[k], 0, 0, 0, u); put3(limbB, skins[k % 3], 0, 0, 0, l); put3(new T.SphereGeometry(.042, 12, 8), skins[k % 3], 0, -.24, 0, l); u.rotation.set(-.62, 0, s * .12); l.rotation.x = -.95; return { u, l, s }; });
-  const gl = put3(new T.LatheGeometry([[0, 0], [.035, 0], [.006, .01], [.006, .08], [.04, .12], [.032, .19]].map(p => new T.Vector2(...p)), 14), mk('#fff', .05, { transparent: true, opacity: .45 }), 0, -.3, .03, arms[0].l, false); gl.rotation.x = 1.5;
-  people.push({ g, hd, arms, k });
-}
-person(0, -.45, -.84, 0); person(1, .42, -.84, 0); person(2, .05, .63, Math.PI);
+/* the people themselves live in mens.js and mensen.js */
+const MN = await maakMensen({ life });
 { // table, lamps, planter, barbecue
   const plate = mk('#f2efe6', .3), T0 = -.1; for (const [x, z] of [[-.45, -.32], [.42, -.32], [.05, .14]]) { put3(cy(.13, .1, .02, 28), plate, x, .825, T0 + z + .02, life); const f = put3(new T.SphereGeometry(.05, 12, 8), cloth[0], x, .845, T0 + z + .02, life); f.scale.y = .5; const l = put3(new T.SphereGeometry(.05, 10, 7), greens[1], x + .05, .845, T0 + z, life); l.scale.y = .4; }
   put3(cy(.15, .09, .09, 28), mk('#2e6e8e', .3), -.02, .86, T0, life); for (let i = 0; i < 5; i++) put3(new T.SphereGeometry(.045, 12, 9), mk(['#f2c14e', '#e4572e'][i % 2], .5), -.02 + Math.cos(i * 1.3) * .07, .92, T0 + Math.sin(i * 1.3) * .07, life);
@@ -251,7 +243,7 @@ function weather(dt, k) {
 }
 function living(t, dt) {
   sway.forEach(s => { s.c.rotation.z = Math.sin(t * .8 + s.k) * .018; s.c.rotation.x = Math.cos(t * .63 + s.k) * .014; });
-  people.forEach(({ hd, arms, k }) => { const q = (t + k * 3.1) % 11, sip = q < 2.4 ? Math.sin(q / 2.4 * Math.PI) ** .7 : 0, talk = q > 5 && q < 8 ? 1 : 0; arms[0].u.rotation.x = -.62 - sip * .38; arms[0].l.rotation.x = -.95 - sip * 1.25; arms[0].u.rotation.z = .12 - sip * .3; arms[1].u.rotation.x = -.62 - talk * (.25 + Math.sin(t * 4 + k) * .12); arms[1].l.rotation.x = -.95 - talk * .3; hd.rotation.y = Math.sin(t * .5 + k * 2) * .4; hd.rotation.x = -sip * .2 + Math.sin(t * 1.3 + k) * .04 + talk * Math.sin(t * 6) * .03; });
+  MN.tick(t, dt);
   smoke.forEach((s, i) => { const q = (t * .16 + s.userData.o) % 1; s.position.set(Math.sin(q * 4 + i) * .1 - q * .35, 1.3 + q * 1.5, 0); s.scale.setScalar(.12 + q * .6); s.material.opacity = Math.sin(q * Math.PI) * .2 * (intro > 90 ? 1 : 0); });
 }
 function tick(ts) {
@@ -266,7 +258,7 @@ function tick(ts) {
   weather(dt, calm ? 1 : 1 - Math.exp(-dt * 2.2)); if (!calm) living(clock, dt);
   look(); gl.render(scene, cam);
 }
-if (location.hash.includes('test')) window.__z = { gl, scene, cam, state, set(y, p, z) { yaw = y; pitch = p; zoom = z; } };
+if (location.hash.includes('test')) window.__z = { gl, scene, cam, state, MN, tick, set(y, p, z) { yaw = y; pitch = p; zoom = z; } };
 let rebuild = true;
 new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }).observe(stage);
 const touch = new Map(); let pinch = 0; const el = gl.domElement;

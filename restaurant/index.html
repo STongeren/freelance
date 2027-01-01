@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zilt, reserveringen en tafels</title>
+<meta name="description" content="Gasten kiezen zelf hun tafel. Het restaurant ziet de hele avond in één beeld."><meta property="og:title" content="Zilt, reserveringen en tafels"><meta property="og:description" content="Gasten kiezen zelf hun tafel. Het restaurant ziet de hele avond in één beeld."><meta property="og:image" content="https://stongeren.github.io/freelance/beeld/deel-restaurant.jpg"><meta property="og:url" content="https://stongeren.github.io/freelance/restaurant/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../beeld/icoon.svg" type="image/svg+xml">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Rethink+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +65,10 @@ footer{grid-template-columns:1fr auto;gap:12px 16px;padding:0 20px 18px}
 .hours i{display:none}
 #move{top:74px;font-size:15px}
 }
+
+.maker{position:fixed;z-index:2;font-size:14px;line-height:20px;padding:12px 0;text-decoration:underline;text-underline-offset:3px;left:30px;top:62px;color:#f6d9cf}@media(max-width:760px){.maker{left:16px;top:54px}}@media print{.maker{display:none}}
 </style></head><body>
+<a class="maker" href="https://stongeren.github.io/freelance/">Gemaakt door Stefano van Tongeren</a>
 <canvas id="c" aria-label="Het restaurant in 3D. Klik op een tafel."></canvas>
 <header><button class="logo" aria-label="Zilt, open de zaak opnieuw">Zilt</button><div class="acts"><button class="btn line" id="bList" style="background:#fff7f1;box-shadow:none">Lijst</button><button class="btn" style="background:#ffd27a" id="bAdd">Reserveren</button></div></header>
 <div id="move"><span>Kies een verlichte tafel</span><button class="btn wine" id="moveX">Stop</button></div>

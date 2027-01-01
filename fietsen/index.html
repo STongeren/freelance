@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Fietsenmaker Slag, afspraak maken</title>
+<meta name="description" content="Wijs aan wat er stuk is, zie de prijs en plan de reparatie."><meta property="og:title" content="Fietsenmaker Slag, afspraak maken"><meta property="og:description" content="Wijs aan wat er stuk is, zie de prijs en plan de reparatie."><meta property="og:image" content="https://stongeren.github.io/freelance/beeld/deel-fietsen.jpg"><meta property="og:url" content="https://stongeren.github.io/freelance/fietsen/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../beeld/icoon.svg" type="image/svg+xml">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -81,11 +83,14 @@ h2{font:400 24px/1.1 "Bowlby One",sans-serif;margin-bottom:14px}
  #shop{inset:72px 10px 10px;padding:14px 10px}#grid{gap:0 3px;grid-template-columns:38px repeat(5,1fr)}.ev{font-size:12px;padding:2px 4px}
 }
 @media(prefers-reduced-motion:reduce){#parts{transition:none}}
+
+.maker{position:absolute;z-index:2;font-size:14px;line-height:20px;padding:12px 0;text-decoration:underline;text-underline-offset:3px;left:28px;bottom:8px;color:#3d2f08}@media(max-width:900px){.maker{left:16px;bottom:0}}@media print{.maker{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
 <main>
+ <a class="maker" href="https://stongeren.github.io/freelance/">Gemaakt door Stefano van Tongeren</a>
  <header><div class="brand">Slag <small>fietsenmaker</small></div><button id="mode" aria-pressed="false"><span class="w">Bekijk als f</span><span class="m">F</span>ietsenmaker</button></header>
  <h1 id="q">Wat is<br>er stuk?</h1>
  <div id="view"></div>

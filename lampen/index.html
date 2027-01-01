@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Trekkoord, hanglampen</title>
+<meta name="description" content="Webshop waar je de lamp aan ziet gaan voordat je hem koopt."><meta property="og:title" content="Trekkoord, hanglampen"><meta property="og:description" content="Webshop waar je de lamp aan ziet gaan voordat je hem koopt."><meta property="og:image" content="https://stongeren.github.io/freelance/beeld/deel-lampen.jpg"><meta property="og:url" content="https://stongeren.github.io/freelance/lampen/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../beeld/icoon.svg" type="image/svg+xml">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +26,7 @@ header .brand{text-shadow:0 1px 8px #0006}header>*{pointer-events:auto}
 #cartBtn.hop{animation:hop .4s}@keyframes hop{40%{transform:scale(1.12)}}
 #hint{position:fixed;color:#fff;font-size:17px;pointer-events:none;transform:translate(22px,-50%);transition:opacity .3s;white-space:nowrap}
 #hint.off{opacity:0}
+@media(max-width:760px){#hint{transform:translate(calc(-100% - 22px),-50%)}}
 #bar{position:fixed;left:28px;right:28px;bottom:28px;background:var(--sheet);border-radius:14px;display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center;gap:32px;padding:16px 16px 16px 24px}
 .models{display:flex;gap:4px}
 .models button{min-height:48px;padding:0 16px;border-radius:8px;font-weight:700}
@@ -70,10 +73,13 @@ h2{font-size:28px;letter-spacing:-.02em}
  .go{padding:0 18px}
 }
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+
+.maker{position:fixed;z-index:2;font-size:14px;line-height:20px;padding:12px 0;text-decoration:underline;text-underline-offset:3px;left:28px;top:54px;color:#fff}@media(max-width:760px){.maker{left:16px}}@media print{.maker{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
+<a class="maker" href="https://stongeren.github.io/freelance/">Gemaakt door Stefano van Tongeren</a>
 <div id="stage"></div>
 <header><div class="brand">Trekkoord</div><button id="cartBtn">Winkelwagen (0)</button></header>
 <div id="hint">Trek aan het koord</div>

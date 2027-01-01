@@ -89,7 +89,7 @@ h1{font-size:clamp(44px,6.6vw,92px);line-height:.94;letter-spacing:-.045em;font-
  .menu li:first-child{display:none!important}.bel{display:none}
  .wijzer{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;padding:0 16px 14px}
  .wijzer>.pop{inset:-52px 0 auto;height:66%}.wijzer.gekozen>.pop{height:58%}
- .pop img{left:50%;transform:translateX(-50%) scale(.862)}
+ .pop img{left:50%;transform:translate(-50%,28px) scale(.862)}
  .verhaal{grid-row:2;align-self:end}
  h1{font-size:42px;margin-bottom:10px}
  .tekst{font-size:17px;line-height:1.4;max-width:none}.oefening{margin-top:8px;max-width:none;font-size:17px}

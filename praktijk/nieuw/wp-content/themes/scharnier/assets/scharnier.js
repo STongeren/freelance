@@ -2,19 +2,26 @@
 (() => {
   const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
   const doos = $('.pop');
-  let pop = null, wens = null;
+  let pop = null, wens = null, haal = () => {};
 
   /* de pop komt pas als de rest er staat */
   if (doos) {
     wens = { gewricht: doos.dataset.gewricht, houding: doos.dataset.houding };
-    const haal = () => import(doos.dataset.script).then(m => {
-      pop = m.maakPop(doos, { kies: g => kiesGewricht && kiesGewricht(g), wijs: g => wijsGewricht && wijsGewricht(g), wijsbaar: !!$('.wijzer') });
+    let bezig = false, tik = null;
+    haal = () => { if (bezig) return; bezig = true; import(doos.dataset.script).then(async m => {
+      pop = await m.maakPop(doos, { kies: g => kiesGewricht && kiesGewricht(g), wijs: g => wijsGewricht && wijsGewricht(g), wijsbaar: !!$('.wijzer') });
       pop.zet(wens.gewricht, wens.houding, true);
-    }).catch(() => {});
+      if (tik) pop.tik(...tik);
+    }).catch(() => {}); };
     const straks = () => (window.requestIdleCallback || setTimeout)(haal, { timeout: 1500 });
-    document.readyState === 'complete' ? straks() : addEventListener('load', straks);
+    /* op een telefoon staat eerst het plaatje: de 3D komt pas als iemand iets aanraakt, dat scheelt data */
+    if (matchMedia('(pointer:coarse)').matches && !wens.gewricht && !wens.houding) {
+      doos.addEventListener('pointerdown', e => { if (!pop) tik = [e.clientX, e.clientY]; });
+      doos.addEventListener('pointercancel', () => tik = null);   /* het was vegen */
+      for (const s of ['pointerdown', 'keydown', 'scroll']) addEventListener(s, haal, { once: true, passive: true });
+    } else document.readyState === 'complete' ? straks() : addEventListener('load', straks);
   }
-  const zetPop = (gewricht, houding) => { wens = { gewricht, houding }; pop && pop.zet(gewricht, houding); };
+  const zetPop = (gewricht, houding) => { wens = { gewricht, houding }; pop ? pop.zet(gewricht, houding) : haal(); };
   let kiesGewricht, wijsGewricht;
 
   /* team */
